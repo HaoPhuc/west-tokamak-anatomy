@@ -1,0 +1,175 @@
+{
+  "ready": "window.__app && window.__app.ready()",
+  "scenarios": [
+    {
+      "name": "desktop",
+      "w": 1440,
+      "h": 900,
+      "reduced": true,
+      "steps": [
+        {
+          "jsFile": [
+            "common.js",
+            "smoke.js"
+          ]
+        },
+        {
+          "jsFile": [
+            "common.js",
+            "layout.js"
+          ]
+        },
+        {
+          "shot": "desktop-apart"
+        },
+        {
+          "keys": [
+            "Escape"
+          ]
+        },
+        {
+          "js": "return (__app.iso.step == null && __app.iso.apart ? 'PASS' : 'FAIL') + ' Esc 1 leaves the step, stays apart'"
+        },
+        {
+          "keys": [
+            "Escape"
+          ]
+        },
+        {
+          "js": "return (!__app.iso.apart && __app.iso.focus ? 'PASS' : 'FAIL') + ' Esc 2 puts it back together, keeps the piece'"
+        },
+        {
+          "keys": [
+            "Escape"
+          ]
+        },
+        {
+          "js": "return (!__app.iso.focus && __app.iso.part ? 'PASS' : 'FAIL') + ' Esc 3 shows every piece again'"
+        },
+        {
+          "js": "return (__app.iso.pins.includes('12 bolts') ? 'PASS' : 'FAIL') + ' Esc never closes a kept sheet'"
+        },
+        {
+          "keys": [
+            "Escape"
+          ]
+        },
+        {
+          "js": "return (!__app.iso.part && __app.state.select === 'ports' ? 'PASS' : 'FAIL') + ' Esc 4 leaves inspect, part still selected'"
+        },
+        {
+          "keys": [
+            "Escape"
+          ]
+        },
+        {
+          "js": "return (!__app.state.select ? 'PASS' : 'FAIL') + ' Esc 5 clears the selection'"
+        },
+        {
+          "jsFile": [
+            "common.js",
+            "layout.js"
+          ]
+        },
+        {
+          "shot": "desktop-home"
+        }
+      ]
+    },
+    {
+      "name": "exploded-link",
+      "w": 1280,
+      "h": 800,
+      "reduced": true,
+      "hash": "#explode=1.6",
+      "steps": [
+        {
+          "jsFile": [
+            "common.js",
+            "explode.js"
+          ]
+        },
+        {
+          "shot": "exploded"
+        }
+      ]
+    },
+    {
+      "name": "phone",
+      "w": 390,
+      "h": 844,
+      "dpr": 2,
+      "mobile": true,
+      "reduced": true,
+      "hash": "#part=coils",
+      "steps": [
+        {
+          "jsFile": [
+            "common.js",
+            "layout.js"
+          ]
+        },
+        {
+          "jsFile": [
+            "common.js",
+            "phone.js"
+          ]
+        },
+        {
+          "shot": "phone-inspect"
+        },
+        {
+          "js": "document.getElementById('bSheet').click();"
+        },
+        {
+          "shot": "phone-sheet-open"
+        }
+      ]
+    },
+    {
+      "name": "tablet",
+      "w": 820,
+      "h": 1180,
+      "mobile": true,
+      "reduced": true,
+      "steps": [
+        {
+          "jsFile": [
+            "common.js",
+            "layout.js"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "motion",
+      "w": 1280,
+      "h": 800,
+      "steps": [
+        {
+          "js": "__app.inspect('ports'); const t0 = performance.now(); let n = 0, worst = 0, last = t0; while (performance.now() - t0 < 1500) { await new Promise(r => requestAnimationFrame(r)); const t = performance.now(); worst = Math.max(worst, t - last); last = t; n++; } const fps = n / 1.5; return [(__app.iso.part === 'ports' ? 'PASS' : 'FAIL') + ' inspect with motion on', (fps >= 30 ? 'PASS' : 'WARN') + ` ${fps.toFixed(0)} fps during the glide, worst frame ${worst.toFixed(0)} ms`];"
+        },
+        {
+          "shot": "motion-ports"
+        }
+      ]
+    },
+    {
+      "name": "WEST",
+      "w": 1366,
+      "h": 768,
+      "reduced": true,
+      "steps": [
+        {
+          "jsFile": [
+            "common.js",
+            "west.js"
+          ]
+        },
+        {
+          "shot": "west-sector"
+        }
+      ]
+    }
+  ]
+}

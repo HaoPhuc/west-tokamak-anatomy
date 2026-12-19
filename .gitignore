@@ -1,0 +1,6 @@
+private/
+out/
+node_modules/
+*.log
+.codex/
+

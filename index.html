@@ -1,0 +1,1470 @@
+<!doctype html>
+<!-- data-themes: the themes this build ships. The first build ships one; add "blueprint" once the owner has seen it. -->
+<html lang="en" class="t-drawing" data-themes="drawing">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WEST Tokamak · Interactive anatomy</title>
+<link rel="icon" href="data:,">
+
+<style>
+  .t-drawing { --page: #ecebe6; --paper: #f3f1ea; --card: #fbfaf7; --ink: #1d1d1b; --muted: #5e5d57; --edge: #d6d3ca; --chip: #e7e4db; --accent: #0a736e; --accent-soft: #d8ecea; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; } /* a hidden bar must stay hidden whatever its display rule says */
+  html, body { margin: 0; height: 100%; }
+  body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--page); }
+  .page { display: flex; flex-direction: column; height: 100vh; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 14px; border-bottom: 1px solid var(--edge); background: var(--card); }
+  h1 { font-size: 16px; margin: 0; }
+  h1 span { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-left: auto; }
+  button, select, input[type=search] { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--edge); border-radius: 6px; min-height: 32px; padding: 3px 10px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  label { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-size: 13px; }
+  .banner { margin: 0; padding: 6px 14px; background: #fff1c2; color: #4d3a00; font-size: 13px; border-bottom: 1px solid #e5cf86; }
+  .app { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr minmax(300px, 28%); }
+  .view { position: relative; overflow: hidden; min-height: 280px; background: var(--paper); }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .panel { overflow: auto; border-left: 1px solid var(--edge); background: var(--card); padding: 12px 14px 40px; display: flex; flex-direction: column; }
+  .panel > * { flex: none; }
+  .panel.has-record #record { order: -1; } /* a selected part's record comes before the list, however long the list */
+  .panel .handle { order: -2; }
+  .panel h2 { font-size: 18px; margin: 0; }
+  .rhead { position: sticky; top: -12px; z-index: 2; margin: 0 -14px; padding: 12px 14px 6px; background: var(--card); border-bottom: 1px solid var(--edge); }
+  .rhead .chip { margin: 4px 0 0; }
+  .term { font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px dotted var(--muted); border-radius: 0; padding: 0; min-height: 0; cursor: help; }
+  .def { display: block; margin: 4px 0 8px; padding: 6px 8px; border-left: 3px solid var(--accent); background: var(--paper); }
+  .handle { display: none; }
+  .panel h3 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 18px 0 6px; }
+  .list { list-style: none; margin: 8px 0; padding: 0; }
+  .list li { display: flex; gap: 4px; margin: 2px 0; }
+  .list .row { flex: 1; text-align: left; display: flex; justify-content: space-between; gap: 8px; }
+  .list .grp { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 10px; }
+  .row.on { border-color: var(--accent); background: var(--accent-soft); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--muted); margin-right: 4px; }
+  .dot.spec { background: var(--muted); } .dot.photo { background: linear-gradient(90deg, var(--muted) 50%, transparent 50%); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { border-top: 1px solid var(--edge); padding: 4px 4px 4px 0; vertical-align: top; }
+  td:first-child { color: var(--muted); width: 42%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .chip { display: inline-block; font-size: 12px; line-height: 1.5; padding: 0 6px; border-radius: 9px; background: var(--chip); color: var(--ink); margin-left: 4px; white-space: nowrap; }
+  .chip.awaiting { background: transparent; border: 1px dashed var(--muted); }
+  .chip.verify { background: #f3d36b; color: #3a2c00; }
+  .sheet { border: 1px solid var(--edge); border-radius: 8px; padding: 8px 10px; margin: 8px 0; background: var(--paper); }
+  .sheet.hot { border-color: var(--accent); }
+  .sheet header { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-weight: 600; }
+  .made { display: flex; gap: 6px; align-items: center; justify-content: space-between; width: 100%; text-align: left; margin: 2px 0; }
+  .isobar { position: absolute; top: 10px; left: 10px; right: 10px; padding: 6px 8px; background: var(--card); border: 1px solid var(--edge); border-radius: 8px; z-index: 3; }
+  .isorow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .isobar strong { margin-right: 6px; }
+  .isobar .cap { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .grp { display: inline-flex; gap: 2px; align-items: center; }
+  .tip { position: absolute; pointer-events: none; padding: 2px 8px; border-radius: 6px; background: var(--card); border: 1px solid var(--edge); font-size: 12px; white-space: nowrap; }
+  .overlay { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+  .overlay line { stroke: var(--accent); stroke-width: 1.5; }
+  .overlay circle { fill: var(--accent); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .skip { position: absolute; left: -999px; } .skip:focus { left: 8px; top: 8px; z-index: 9; background: var(--card); padding: 6px; }
+  .fallback { padding: 24px; }
+  @media (max-width: 960px) and (min-width: 661px) {
+    .page { height: auto; }
+    .app { grid-template-columns: 1fr; grid-template-rows: 62vh auto; }
+    .panel { border-left: 0; border-top: 1px solid var(--edge); }
+  }
+  /* Keep --peek equal to PEEK in the script: the camera frames above the peeking sheet and never moves when it opens. */
+  @media (max-width: 660px) {
+    .page { height: 100vh; height: 100dvh; }
+    .top { flex-wrap: nowrap; padding: 6px 10px; gap: 8px; }
+    .top h1 { flex: none; font-size: 15px; }
+    .tools { flex-wrap: nowrap; overflow-x: auto; min-width: 0; }
+    .tools > * { flex: none; }
+    .banner { padding: 4px 10px; }
+    .app { display: block; position: relative; --peek: 30%; }
+    .view { position: absolute; inset: 0; min-height: 0; }
+    .panel { position: absolute; left: 0; right: 0; bottom: 0; height: var(--peek); z-index: 4; border-left: 0; border-top: 1px solid var(--edge);
+      border-radius: 12px 12px 0 0; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12); padding-top: 0; }
+    .panel.open { height: 85%; }
+    .handle { display: block; position: sticky; top: 0; z-index: 3; height: 44px; width: calc(100% + 28px); margin: 0 -14px 6px; border: 0; border-bottom: 1px solid var(--edge); border-radius: 12px 12px 0 0; background: var(--card); }
+    .rhead { top: 44px; }
+    .isorow { flex-wrap: nowrap; overflow-x: auto; }
+    .isorow > * { flex: none; }
+  }
+  @media (pointer: coarse) { button, select, input, input[type=search] { min-height: 44px; min-width: 44px; } } /* same weight as the rule above */
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+  .t-drawing {--page:#f4f7fb;--paper:#f3f6fa;--card:white;--ink:#17283f;--muted:#52647a;--edge:#dce3eb;--chip:#edf2f7;--accent:#175ad3;--accent-soft:#eaf2ff}
+  body{font-family:"Segoe UI",system-ui,sans-serif}
+  button,select,input{font-weight:500;accent-color:var(--accent)}
+  button:hover:not(:disabled){background:#eff5ff;color:#154cb4}
+  .top{padding:0 25px;height:72px;flex-shrink:0;gap:12px;flex-wrap:nowrap}
+  .brand{width:39px;color:var(--accent)}
+  h1{font-size:22px;letter-spacing:-.7px;font-weight:650}
+  .phase{font-weight:600;background:#e8f1ff;color:#1955bd;padding:4px 9px;border-radius:6px;font-size:13px}
+  .location,.tools button,.switch button,#angle,.hint span,.find,.library,dialog header{display:flex;align-items:center;gap:8px}
+  .location{border-left:1px solid var(--edge);margin-left:7px;padding-left:20px;color:var(--muted);font-size:14px}
+  .location i{width:18px;height:12px;box-shadow:0 0 0 1px #0001;border-radius:2px;background:linear-gradient(90deg,#2547ac 33%,white 33% 66%,#e34e53 66%)}
+  .ic{width:18px;height:18px;flex:none;vertical-align:middle;pointer-events:none}
+  .tools button{border:0;height:38px;font-size:14px;padding:0 12px}
+  .tools #bLink,.primary,button[aria-pressed=true]:not(.made){color:white;background:var(--accent);border-color:var(--accent)}
+  .tools #bLink{margin-left:6px;padding:0 16px;border-radius:8px}
+  .tools #bLink:hover,.primary:hover:not(:disabled),button[aria-pressed=true]:not(.made):hover{background:#124aaf;color:white}
+  .app{grid-template-columns:minmax(0,1fr) clamp(315px,26%,415px)}
+  .panel{padding:21px 22px 0;scrollbar-width:thin}
+  .library{justify-content:space-between;margin-bottom:16px}
+  .library h2,.rhead h2{font-size:20px;letter-spacing:-.45px;font-weight:650}
+  .library span{background:var(--chip);border-radius:8px;padding:2px 8px;font-weight:600;color:var(--muted)}
+  .find{position:relative;color:var(--muted)}
+  .find svg{position:absolute;left:12px}
+  #search{padding:0 35px 0 38px;height:41px;border-radius:8px;background:#f8fafc;font-size:14px}
+  #search::placeholder{color:#637389}
+  .find kbd{position:absolute;right:11px;border:1px solid var(--edge);background:white;padding:0 6px;border-radius:4px;font:inherit;font-size:13px}
+  .list{margin:0 0 18px}
+  .list .grp{font-weight:600;color:var(--muted);margin:18px 0 6px;padding:0 0 6px;border-bottom:1px solid #e7ecf2;gap:6px}
+  .list li:not(.grp){align-items:center;margin:0 -6px;border-radius:7px;gap:0}
+  .list li:not(.grp):hover{background:#edf4ff}
+  .list button{border:0;background:transparent;align-items:center;min-height:clamp(35px,4.8vh,52px);padding:3px 8px}
+  .list .row{font-size:15px;line-height:1.25;font-weight:500}
+  .list .row>span:first-child{display:flex;align-items:center;gap:12px}
+  .dot{width:11px;height:11px;margin:0;border:1px solid #0001;flex:none;border-radius:50%}
+  .list .num{font-size:13px;color:var(--muted);font-weight:400}
+  .list .inspect{color:#62758e;width:30px;padding:0}
+  .list .inspect:hover{background:#dceaff}
+  .panel.has-record :is(.find,.library,.list){display:none}
+  .panel.has-record #record{padding-bottom:20px}
+  #record:empty{display:none}
+  .rhead{margin:0 -22px;padding:12px 22px;top:-21px}
+  .rhead button{font-size:13px;border:0;padding:0;color:var(--accent);background:white;margin-bottom:5px}
+  .primary{display:block;width:100%;min-height:39px;margin:10px 0}
+  .sourceNote{font-size:13px;color:var(--muted)}
+  .reference{display:flex;align-items:center;gap:8px;border-top:1px solid var(--edge);color:var(--muted);font-size:13px;margin-top:auto;padding:16px 0}
+  .chip{white-space:normal;margin:3px 3px 2px 0}
+  td .chip{display:table}
+  td{padding:8px 4px 8px 0;overflow-wrap:anywhere}
+  a,.chip.src{color:#164fae}
+  .chip.src{background:#e5efff;text-decoration:none}
+  a:hover{text-decoration:underline!important}
+  .view{background:#f4f7fb}
+  canvas{cursor:grab}canvas:active{cursor:grabbing}
+  .viewport{position:absolute;left:22px;right:22px;top:21px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
+  .viewport>*,.switch,#spreadWrap,.isobar{pointer-events:auto;background:white;border-radius:10px;border:1px solid #d6dfe9;box-shadow:0 2px 5px #213c6010,0 5px 16px #213c6006}
+  #angle{padding-left:12px;position:relative;gap:0;color:#253b54}
+  #angle:after{content:'';position:absolute;right:15px;top:14px;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+  #cameraView{appearance:none;min-height:38px;cursor:pointer;background:transparent;padding:0 29px 0 8px;border:none;font-size:14px}
+  .zoom{display:flex;padding:3px;align-items:center}.zoom button{border:0;width:36px;height:32px;padding:0}
+  #bHome{border-left:1px solid var(--edge);border-radius:0 5px 5px 0;margin-left:3px;width:42px}
+  .modes{position:absolute;left:50%;transform:translateX(-50%);bottom:57px;width:max-content}
+  .switch{display:flex;padding:5px;gap:3px;border-radius:13px;box-shadow:0 3px 12px #20354e13}
+  .switch button{border:none;padding:0 17px;border-radius:8px;height:40px;font-weight:600;font-size:14px}
+  #spreadWrap{width:max-content;margin:0 auto 10px;padding:6px 12px}
+  .hint{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:24px;font-size:13px;color:var(--muted);pointer-events:none}
+  .hint .ic{width:16px;height:16px}
+  #compass{position:absolute;left:21px;bottom:29px;width:90px;pointer-events:none}
+  #axes text{font:600 13px "Segoe UI",sans-serif}
+  #notice{position:absolute;top:25%;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:9px;color:white;background:#203956;z-index:5}
+  dialog{border:0;width:min(92vw,580px);border-radius:14px;color:var(--ink);padding:0 24px 24px;max-height:85dvh}
+  dialog::backdrop{background:#10233a55}
+  dialog header{position:sticky;top:0;background:white;justify-content:space-between}
+  dialog header button{font-size:21px}
+  dialog p{margin:8px 0 16px}
+  .isobar{padding:9px 10px;left:15px;right:15px;top:14px}
+  .isorow{gap:7px}.isorow button{min-width:32px}
+  .isobar input{width:86px}#bDone{margin-left:auto}
+  #stage:has(.isobar:not([hidden])) .viewport{top:auto;bottom:22px;justify-content:flex-end}
+  #stage:has(.isobar:not([hidden])) :is(#angle,.hint,.modes){display:none}
+  #panel .sheet{background:#f6f9fe;padding:12px;border-color:#bacde7}
+  #panel .sheet p{font-size:13px}
+  #panel .sheet header{align-items:center;font-size:15px}
+  .tip{z-index:3;max-width:90%;white-space:normal;box-shadow:0 3px 15px #1c36571a}
+  @media(min-width:961px) and (max-height:810px){
+    .panel{padding-top:14px}.library{margin-bottom:10px}.list .grp{margin:10px 0 3px;padding-bottom:4px}.rhead{top:-14px}
+    .top{height:61px}.list button{min-height:clamp(31px,4.9vh,42px)}
+  }
+  @media(max-width:1000px){.location{display:none}.top{padding:0 14px}.tools button{padding:0 8px}}
+  @media(max-width:960px) and (min-width:661px){
+    .page{height:100dvh}.app{grid-template-columns:1fr;grid-template-rows:63% 37%}
+    .panel{padding-top:14px}.rhead{top:-14px}
+  }
+  @media(max-width:740px){.tools span,.location{display:none}.tools #bLink,.tools button{width:44px;padding:0;justify-content:center;margin:0}}
+  @media(max-width:660px){
+    .top{height:58px;padding:0 10px;gap:7px}.phase{font-size:12px;padding:3px 5px}.brand{width:28px}.tools{gap:0}
+    .top h1{font-size:17px}.panel{padding:0 14px}.handle{margin-bottom:8px}.rhead{margin:0 -14px;padding:5px 14px;top:44px}
+    .library{margin:4px 0 10px}.viewport{left:10px;right:10px;top:10px}
+    #angle:after{top:17px}#cameraView{font-size:13px}
+    .hint,#compass{display:none}
+    .modes{bottom:calc(30% + 13px)}
+    .switch{gap:0;padding:3px}.switch button{padding:0 10px;gap:5px;font-size:13px}
+    .isorow{flex-wrap:wrap;gap:4px;overflow:visible}.isorow strong{display:none}
+    .isobar{left:6px;right:6px;padding:5px;top:6px;font-size:13px}
+    .isorow button{padding:3px 7px;min-width:44px}
+    #stage:has(.isobar:not([hidden])) .viewport{bottom:calc(30% + 6px)}
+    #stage:has(.isobar:not([hidden])) .zoom button:not(#bHome){display:none}
+    #stage:has(.isobar:not([hidden])) #bHome{margin:0;border:0}
+    .panel .phoneSpread{display:flex}
+    #apartWrap{display:none}.isobar .cap{font-size:12px}
+    #stage.raised :is(.viewport,.isobar,.modes){visibility:hidden}
+  }
+  @media(max-width:385px){.phase,.switch svg{display:none}.switch button{padding:0 12px}}
+  @media(pointer:coarse){.list button,#cameraView{min-height:44px}}
+  .phoneSpread{display:none}
+  @media(pointer:coarse){a.chip{display:inline-flex;align-items:center;min-height:44px}.tools{overflow:visible}.term{min-height:44px}}
+  #record h2:focus,.sheet:focus{outline:none}
+  @media(max-width:660px){#stage.raised .viewport{visibility:hidden}}
+  .t-drawing .list .grp{color:#415670}
+  #stage:has(#unitNav:not([hidden])) #bGhost{display:none}
+    #plasmaSwitch{height:40px;margin:0 10px 0 auto;display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--ink);font-size:14px}
+  #plasmaSwitch i{border-radius:20px;padding:3px;background:#627289;width:30px}
+  #plasmaSwitch i:before{content:'';display:block;background:white;width:12px;height:12px;border-radius:50%}
+  #plasmaSwitch[aria-checked=true] i{background:var(--accent)}
+  #plasmaSwitch[aria-checked=true] i:before{margin-left:auto}
+  #stage:has(.isobar:not([hidden])) #plasmaSwitch{display:none}
+  @media(max-width:440px){.viewport .zoom #zin,.viewport .zoom #zout{display:none}.zoom #bHome{margin:0;border:0}.zoom{padding:0}#plasmaSwitch{padding:0 7px;font-size:13px;margin-right:6px;gap:5px}}
+  @media(max-width:660px){.tools button{min-width:40px}.list button{min-height:44px}}
+  #record, #record .made, #record .sourceNote, #record p {line-height:20px}
+  #record h2 {line-height:28px}
+  #record h3, #record td, #record label {line-height:19px}
+  #record .sheet p {line-height:19px}
+  .reference {padding:10px 0}
+  @media(min-width:961px) and (max-height:810px){.list{margin-bottom:8px}}
+  </style>
+<script>
+  // Pick the theme before the first paint, a link's first, then the saved choice, so no theme flashes.
+  try {
+    const shipped = document.documentElement.dataset.themes.split(/\s+/);
+    const t = (/[#&]theme=(\w+)/.exec(location.hash) || [])[1] || localStorage.getItem('anatomy-theme');
+    if (shipped.includes(t)) document.documentElement.className = `t-${t}`;
+  } catch { /* storage unavailable */ }
+</script>
+<script src="vendor/three.min.js"></script>
+</head>
+<body>
+<a class="skip" href="#search">Skip to the parts list</a>
+<div class="page">
+  <header class="top">
+    <svg class="brand" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><ellipse cx="23" cy="12.2" rx="6.1" ry="9.4" transform="rotate(0 23 23)"/><ellipse cx="23" cy="12.2" rx="6.1" ry="9.4" transform="rotate(30 23 23)"/><ellipse cx="23" cy="12.2" rx="6.1" ry="9.4" transform="rotate(60 23 23)"/><ellipse cx="23" cy="12.2" rx="6.1" ry="9.4" transform="rotate(90 23 23)"/><ellipse cx="23" cy="12.2" rx="6.1" ry="9.4" transform="rotate(120 23 23)"/><ellipse cx="23" cy="12.2" rx="6.1" ry="9.4" transform="rotate(150 23 23)"/><ellipse cx="23" cy="12.2" rx="6.1" ry="9.4" transform="rotate(180 23 23)"/><ellipse cx="23" cy="12.2" rx="6.1" ry="9.4" transform="rotate(210 23 23)"/><ellipse cx="23" cy="12.2" rx="6.1" ry="9.4" transform="rotate(240 23 23)"/><ellipse cx="23" cy="12.2" rx="6.1" ry="9.4" transform="rotate(270 23 23)"/><ellipse cx="23" cy="12.2" rx="6.1" ry="9.4" transform="rotate(300 23 23)"/><ellipse cx="23" cy="12.2" rx="6.1" ry="9.4" transform="rotate(330 23 23)"/></svg>
+    <h1>WEST Tokamak</h1><span class="phase">Phase 2</span>
+    <span class="location"><i></i>Cadarache, France</span>
+    <div class="tools">
+      <label id="themeWrap" hidden>Theme <select id="theme"></select></label>
+      <button id="bSources" aria-label="Sources" data-icon="book"><span>Sources</span></button>
+      <button id="bHelp" aria-label="Controls" data-icon="help"><span>Controls</span></button>
+      <button id="bLink" aria-label="Copy link" data-icon="link"><span>Copy link</span></button>
+    </div>
+  </header>
+  <dialog id="dialog" aria-labelledby="modalTitle"><header><h2 id="modalTitle"></h2><button aria-label="Close dialog" id="closeDialog">×</button></header><div id="contents"></div></dialog>
+  <p id="banner" class="banner" hidden></p>
+  <main class="app">
+    <section class="view" id="stage" aria-label="3D view of the machine">
+      <canvas id="canvas" tabindex="0" aria-describedby="viewDesc"></canvas>
+      <div id="compass" aria-hidden="true"><svg viewBox="-50 -50 100 100" id="axes"></svg></div>
+      <div class="viewport">
+        <label id="angle" data-icon="cube"><select aria-label="Camera view" id="cameraView"><option value="home">Isometric</option><option value="top">Top</option><option value="front">Front</option><option value="side">Right</option><option hidden value="free">Free orbit</option></select></label>
+        <button id="plasmaSwitch" role="switch" aria-checked="true" aria-label="Show plasma" title="Show or hide plasma (P)">Plasma<i></i></button>
+        <div class="zoom"><button id="zin" data-icon="plus" aria-label="Zoom in" title="Zoom in (+)"></button><button id="zout" data-icon="minus" aria-label="Zoom out" title="Zoom out (−)"></button><button id="bHome" data-icon="fit" title="Reset view (0)" aria-label="Reset view"></button></div>
+      </div>
+      <div class="modes" id="modes">
+        <label id="spreadWrap" hidden>Spread <input id="sSpread" type="range" min="0.4" max="2.5" step="0.1" value="1"><output id="oSpread" class="num">1.0×</output></label>
+        <div class="switch">
+          <button id="bFull" data-icon="cube" aria-pressed="false">Full model</button>
+          <button id="bCut" data-icon="cut" aria-pressed="true">Cutaway</button>
+          <button id="bExplode" data-icon="layers" aria-pressed="false" title="Explode (E)">Exploded</button>
+        </div>
+      </div>
+      <div class="hint"><span data-icon="drag">Drag to rotate</span><span data-icon="mouse">Scroll to zoom</span><span data-icon="pointer">Click to select</span></div>
+      <div id="notice" hidden></div>
+      <div id="isobar" class="isobar" hidden>
+        <div class="isorow">
+        <strong id="isoName"></strong>
+        <span class="grp" id="gPieces"><button id="bPrev" aria-label="Previous piece" title="Previous piece (,)">‹</button><button id="bAll" title="Every piece">All</button><button id="bNext" aria-label="Next piece" title="Next piece (.)">›</button></span>
+        <span class="grp" id="unitNav" hidden><button id="sectorBack">‹ Sector</button><label>PFU <select id="unitNum"></select></label></span>
+        <button id="bApart" aria-pressed="false" title="Take apart (T)">Take apart</button>
+        <label id="apartWrap" hidden>Spread <input id="sApart" type="range" min="0.4" max="2.5" step="0.1" value="1"></label>
+        <span class="grp" id="gSteps" hidden><button id="bStepPrev" aria-label="Previous step">‹</button><span id="stepLbl" class="num">All</span><button id="bStepNext" aria-label="Next step">›</button></span>
+        <button id="bGhost" aria-pressed="true" title="Ghost of the rest (G)">Ghost</button>
+        <button id="bDone" title="Back to the assembly">Done</button>
+        </div>
+        <p id="stepCap" class="cap" hidden></p>
+      </div>
+      <div id="tip" class="tip" hidden></div>
+      <p id="viewDesc" class="sr-only"></p>
+      <div id="fallback" class="fallback" hidden>This page needs WebGL. The parts list and every sheet still work.</div>
+    </section>
+    <aside class="panel" id="panel" aria-label="Parts and records">
+      <button id="bSheet" class="handle" aria-expanded="false" aria-controls="panel">Show more</button>
+      <div class="library"><h2>Components</h2><span id="count"></span></div>
+      <div class="find" data-icon="search"><input id="search" type="search" placeholder="Search components" aria-label="Find a component" style="width:100%"><kbd>/</kbd></div>
+      <ul id="list" class="list"></ul>
+      <div id="record"></div><div class="reference" data-icon="info">Reference only · Schematic model</div>
+    </aside>
+  </main>
+</div>
+<svg id="overlay" class="overlay" aria-hidden="true"><line id="leader" visibility="hidden"/><circle id="leaderEnd" r="3" visibility="hidden"/></svg>
+<p id="status" class="sr-only" role="status" aria-live="polite"></p>
+
+<script src="data.js"></script>
+<script src="machine.js"></script>
+<script type="module">
+const THREE = window.THREE;
+
+THREE.ColorManagement.enabled = false; // colours show exactly as written
+const DOCS = window.MACHINE_DOCS;
+const $ = (id) => document.getElementById(id);
+const V3 = THREE.Vector3, DEG = Math.PI / 180;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const ease = (x) => x * x * (3 - 2 * x);
+const now = () => performance.now() / 1000;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const coarse = matchMedia('(pointer: coarse)').matches;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const announce = (text) => { $('status').textContent = text; };
+const partById = new Map(DOCS.PARTS.map((p) => [p.id, p]));
+const srcById = new Map(DOCS.SOURCES.map((s) => [s.id, s]));
+const slug = (t) => String(t).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+// ---------- Evidence: every value carries a tag, and the page says what each tag means ----------
+const TAGS = { measured: 'Photo measurement', photo: 'Photo estimate', std: 'Standard reference', derived: 'Derived', assumed: 'Assumed', awaiting: 'Awaiting owner data', verify: 'To verify' };
+const TAG_KEY = { measured: 'measured on a photo whose scale was fitted to parts of known size (method in MEASUREMENTS.md)', photo: 'estimated from photographs', std: 'follows from a published standard; the machine\'s own part is not published',
+  derived: 'worked out from tagged values', assumed: 'picked for the drawing; the real part may differ', awaiting: 'no source gives it; the owner has been asked',
+  verify: 'drafted (or the starter\'s demonstration value) and not yet read on its source; must not survive into a shared page' };
+const tagLabel = (t) => (srcById.has(t) ? `Published · ${t}` : TAGS[t] || t);
+// A tag is a source id, an evidence word, or a list of them (['S7', 'verify'] while a drafted value waits to be read).
+const tagList = (t) => (Array.isArray(t) ? t : [t]);
+function chip(t) { const c = el(srcById.has(t)?'a':'span', `chip ${srcById.has(t) ? 'src' : t}`, tagLabel(t)); if(srcById.has(t)){c.href=srcById.get(t).url;c.target='_blank';c.rel='noopener'} c.title = srcById.has(t) ? srcById.get(t).title : TAG_KEY[t] || ''; return c; }
+const icons={
+ book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14 M12 17v.1',link:'M9 15l6-6 M10 7l2-2a5 5 0 1 1 7 7l-2 2 M14 17l-2 2a5 5 0 1 1-7-7l2-2',
+ cube:'M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5M12 12v10',
+ cut:'M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5M12 12v10 M12 2v10 M5 10l5 3m-5 0 5 3m-5 0 5 3',
+ layers:'M12 2 2 7l10 5 10-5z M2 12l10 5 10-5M2 17l10 5 10-5',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14',fit:'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5',
+ drag:'M4 13c-5-6 7-10 15-6l2 2 M21 5v4h-4M20 12c4 6-7 9-15 5l-2-2m0 4v-4h4',
+ mouse:'M5 9a7 7 0 0 1 14 0v6a7 7 0 0 1-14 0zM12 7v4',
+ pointer:'M4 3l6 17 2-7 7-2z M13 13l7 7',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',right:'M9 6l6 6-6 6',info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7v.1'
+};
+function icon(k){return '<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'}
+document.querySelectorAll('[data-icon]').forEach(n=>n.insertAdjacentHTML('afterbegin',icon(n.dataset.icon)));
+$('count').textContent=DOCS.PARTS.length;
+function showDialog(sources){
+ const body=$('contents');body.replaceChildren();
+ $('modalTitle').textContent=sources?'Sources and scope':'Viewer controls';
+ if(sources){
+ body.append(el('p','','WEST · CEA Cadarache, France. Phase 2 with the 2021 full tungsten lower target. Reference only. This schematic is for study and cannot establish dimensions or maintenance procedures.'));
+ for(const s of DOCS.SOURCES){
+   const b=el('a','',s.id+' · '+s.title); b.href=s.url;b.target='_blank';b.rel='noopener';
+   body.append(b,el('p','',s.who+' · '+s.date+'. '+s.gives+' Accessed '+s.accessed+'.'));
+ }
+ body.append(el('h3','','Not drawn'));
+ for(const [name,why,t] of DOCS.NOT_DRAWN){const row=el('p','',name+' — '+why+' ');row.append(chip(t));body.append(row)}
+ }else{
+ for(const [title,desc] of [
+ ['Explore','Drag or use arrow keys to orbit. Shift-drag or right-drag to pan. Scroll, pinch or press + and − to zoom. Press 0 to reset the view.'],
+ ['Choose a component','Press / to search. Select to read the record. Use the Plasma switch in Cutaway to expose the lower target. Double-click, press I or use the arrow in the list to inspect. On a phone expand the bottom panel for details.'],
+ ['Separate the parts','E toggles the exploded view. In inspection use comma and period to cycle pieces and G for the ghost. Press T for a breakdown where available. Use [ and ] to adjust spread.'],
+ ['Inside the lower divertor','Inspect a sector and choose Inside a PFU. The partial section exposes the tube, copper and twisted tape. The bonded structure stays together.'],
+ ['Sheets and links','Hover to preview. Select a sub-part to keep its sheet. Use × to close it. Esc goes back one level. Copy link saves the current view. Local links require the same files.']
+ ])body.append(el('h3','',title),el('p','',desc));
+ }
+ $('dialog').showModal();$('dialog').scrollTop=0;
+}
+$('closeDialog').onclick=()=>$('dialog').close();
+$('bSources').onclick=()=>showDialog(true);$('bHelp').onclick=()=>showDialog(false);
+const chips = (t) => tagList(t).map(chip);
+// Sheets belong to sub-parts. SUBMAP names the sheet a drawn 'part|sub' shows; '*|sub' serves every part with that
+// sub-part, so one DN160CF flange sheet is written once. Without a SUBMAP entry, a SUBDOCS key 'part|sub' still works.
+const SUBMAP = DOCS.SUBMAP || {};
+const sheetKey = (part, sub) => SUBMAP[`${part}|${sub}`] || SUBMAP[`*|${sub}`] || (DOCS.SUBDOCS[`${part}|${sub}`] ? `${part}|${sub}` : null);
+// Every row of every kind, with where it sits, so the checks and the count of values to verify see the same rows.
+function allRows() {
+  const rows = [];
+  for (const p of DOCS.PARTS) {
+    for (const r of p.specs || []) rows.push([`${p.id}: ${r[0]}`, r[2]]);
+    for (const [pc, rs] of Object.entries(p.pieces || {})) for (const r of rs) rows.push([`${p.id} / ${pc}: ${r[0]}`, r[2]]);
+  }
+  for (const [k, d] of Object.entries(DOCS.SUBDOCS)) for (const r of d.rows || []) rows.push([`sheet ${k}: ${r[0]}`, r[2]]);
+  for (const [a, b, , tags] of DOCS.JOINS) for (const tg of tags) rows.push([`join ${a}–${b}`, tg]);
+  for (const [name, , tg] of DOCS.NOT_DRAWN || []) rows.push([`not drawn: ${name}`, tg]);
+  if (DOCS.ORDER) for (const [part, o] of Object.entries(DOCS.ORDER)) rows.push([`order of ${part}`, o.tag]);
+  return rows;
+}
+// Data integrity: a broken link between the data and the drawing is an error, so the check suites fail on it.
+function checkData(subNames) {
+  const tagOk = (t) => srcById.has(t) || t in TAGS;
+  for (const [where, tg] of allRows()) {
+    const l = tg == null ? [] : tagList(tg);
+    if (!l.length) console.error(`No tag on ${where}`);
+    for (const t of l) if (!tagOk(t)) console.error(`Unknown tag "${t}" on ${where}`);
+  }
+  const cited = new Set([...allRows().flatMap((r) => (r[1] == null ? [] : tagList(r[1]))), ...DOCS.PARTS.flatMap((p) => p.sources || [])]);
+  for (const s of DOCS.SOURCES) {
+    if (!cited.has(s.id) && !s.background) console.error(`Source ${s.id} is cited by nothing: cite it, or mark it background: true`);
+    if (!s.who || !s.title) console.error(`Source ${s.id} needs who published it and a title`);
+  }
+  for (const p of DOCS.PARTS) {
+    for (const s of p.sources || []) if (!srcById.has(s)) console.error(`${p.id} lists source ${s}, which is not in SOURCES`);
+    for (const q of p.connects || []) if (!DOCS.JOINS.some(([a, b]) => (a === p.id && b === q) || (a === q && b === p.id))) console.error(`No join for ${p.id} and ${q}`);
+    const drawn = (piecesOf.get(p.id) || []).length;
+    if (p.count != null && p.count !== drawn && !p.countNote) console.error(`${p.id}: count ${p.count} but ${drawn} drawn; draw them all or say why in countNote`);
+    const labels = new Set((piecesOf.get(p.id) || []).map((pc) => pc.userData.label));
+    for (const pc of Object.keys(p.pieces || {})) if (!labels.has(pc)) console.error(`${p.id}: pieces names "${pc}", which is not a drawn piece`);
+  }
+  for (const [a, b] of DOCS.JOINS) if (!partById.get(a)?.connects?.includes(b) && !partById.get(b)?.connects?.includes(a)) console.error(`Join ${a}–${b} connects nothing`);
+  const reached = new Set();
+  for (const key of subNames) { const [part, sub] = key.split('|'), k = sheetKey(part, sub); if (k) reached.add(k); }
+  for (const [from, to] of Object.entries(SUBMAP)) if (!DOCS.SUBDOCS[to]) console.error(`SUBMAP ${from} points to sheet ${to}, which is not in SUBDOCS`);
+  for (const key of Object.keys(DOCS.SUBDOCS)) if (!reached.has(key)) console.error(`Sheet ${key} is shown by no drawn sub-part`);
+  for (const [part, o] of Object.entries(DOCS.ORDER)) for (const s of o.steps) for (const sub of s.subs) if (!subNames.has(`${part}|${sub}`)) console.error(`ORDER ${part}: no sub-part "${sub}"`);
+  for (const g of DOCS.GLOSSARY || []) if (!(g.match instanceof RegExp) || !g.match.test(g.term)) console.error(`Glossary ${g.id}: its match must find its own term "${g.term}"`);
+}
+// Values still tagged 'verify' (the starter's demonstration values, or drafts not yet read on their source) are
+// counted out loud in a banner until none remain.
+const toVerify = allRows().filter((r) => r[1] != null && tagList(r[1]).includes('verify')).length;
+if (toVerify) { $('banner').hidden = false; $('banner').textContent = `${toVerify} values still to verify: this is not yet a checked machine. Read each value tagged To verify on its source, or replace it, before sharing this page.`; }
+
+// ---------- Renderer, camera and the shared uniforms ----------
+const stage = $('stage'), canvas = $('canvas');
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true }); }
+catch { $('fallback').hidden = false; canvas.hidden = true; }
+const scene = new THREE.Scene();
+const DIST = 2000;
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2 * DIST);
+camera.up.set(0, 0, 1);
+const U = {
+  uLight: { value: new V3(-0.42, 0.58, 0.7).normalize() }, // in view space: the light turns with the view
+  uPaper: { value: new THREE.Color() }, uInk: { value: new THREE.Color() }, uLitC: { value: new THREE.Color() },
+  uFlat: { value: 0 }, uFocus: { value: 0 }, uGhost: { value: 0.13 }, uDpr: { value: 1 },
+};
+const THEMES = {
+  // `lit` is the selection colour: chosen against the machine's own colours (teal is free next to copper and steel).
+  drawing: { name: 'Drawing', paper:'#f3f6fa',ink:'#152638',lit:'#1151ff',flat:0,ghost:0.016 },
+};
+const SHIPPED = document.documentElement.dataset.themes.split(/\s+/).filter((n) => THEMES[n]);
+$('theme').replaceChildren(...SHIPPED.map((n) => { const o = el('option', '', THEMES[n].name); o.value = n; return o; }));
+$('themeWrap').hidden = SHIPPED.length < 2; // one theme: no choice to offer
+const TONES = {steel:'#bbcbd9',steel2:'#879fb5',bolt:'#4a6078',copper:'#ce6630',bronze:'#ec9955',blue:'#30658a',gold:'#eca049',glass:'#5396af',graphite:'#364e69',arrayTile:'#60758b',tungsten:'#60758b',teal:'#34818e',plasma:'#ee408a'};
+
+// ---------- Materials: colour, ink (normals + lit state + id), ghost, glass ----------
+const VERT = /* glsl */`
+  varying vec2 blockUV;
+  varying vec3 machinePosition;
+  varying vec3 vN;
+  void main() {
+    blockUV=uv;
+    machinePosition=position;
+    vec4 p = vec4(position, 1.0);
+    vec3 n = normal;
+    #ifdef USE_INSTANCING
+      p = instanceMatrix * p;
+      n = mat3(instanceMatrix) * n;
+    #endif
+    vN = normalize(normalMatrix * n);
+    gl_Position = projectionMatrix * modelViewMatrix * p;
+  }`;
+const FRAG_COLOR = /* glsl */`
+  varying vec2 blockUV;
+  varying vec3 machinePosition;
+  uniform vec3 uColor, uLight, uPaper, uInk, uLitC;
+  uniform float uLit, uFlat, uFocus, uDpr;
+  varying vec3 vN;
+  void main() {
+    // Solids are closed and wound outward, so a back face on screen is a cut surface: hatch it, as a drawing does.
+    if (!gl_FrontFacing) {
+      float h = step(mod(gl_FragCoord.x - gl_FragCoord.y, 6.0 * uDpr), uDpr);
+      gl_FragColor = vec4(mix(uPaper, uInk, 0.12 + 0.4 * h), 1.0);
+      return;
+    }
+    vec3 n = normalize(vN);
+    float w = smoothstep(-0.4, 1.0, dot(n, uLight));
+    vec3 c = mix(uColor, uPaper * 1.1, uFlat) * mix(mix(0.66, 1.05, w), 0.95 + 0.08 * w, uFlat);
+    float sky = .5+.5*n.y;
+    float spec=pow(max(0.,dot(n,normalize(vec3(-.32,.56,.77)))),22.)+.38*pow(max(0.,dot(n,normalize(vec3(.8,.3,.5)))),16.);
+    float streak=pow(1.-abs(n.y-.28)*.65,14.);
+    c=uColor*(.31+.31*sky+.49*w)+vec3(.34,.36,.38)*spec+.13*streak+.18*pow(1.-abs(n.z),3.);
+    #ifdef ARMOUR
+      vec2 uv=blockUV;
+      vec2 edge=min(uv,1.-uv)/max(fwidth(uv),vec2(.0001));
+      float coverage=smoothstep(.04,.9,min(edge.x,edge.y));
+      float detail=1.-smoothstep(.15,.55,max(fwidth(uv.x),fwidth(uv.y)));
+      c*=mix(1.,.52+.48*coverage,detail);
+    #endif
+    #ifdef PLASMA
+      float k=abs(n.z);
+      c=mix(vec3(.35,.03,.43),vec3(1.,.14,.55),pow(k,.85));
+      c=mix(c,vec3(1.,.94,1.),pow(k,5.));
+      float angle=atan(machinePosition.y,machinePosition.x);
+      float z=machinePosition.z+2.7*sin(angle*5.+machinePosition.z*.08);
+      float filament=.6*sin(z*2.7)+.4*sin(z*4.4+.55*sin(z*.81+angle*7.));
+      float fade=1.-smoothstep(.65,1.4,fwidth(z));
+      c+=fade*(vec3(.11,.18,.19)*pow(max(0.,filament),2.)+.05*filament);
+      c+=.07*vec3(.7,.5,1.)*sin(z*.42+angle*2.);
+    #endif
+    c = mix(c, uPaper, uFocus * (1.0 - step(0.4, uLit)));      // while something is selected, the rest steps back
+    if (uLit > 0.2) {                                          // the highlight: a thin layer of coloured glass
+      float kept = step(0.4, uLit);
+      c = mix(c, uLitC, mix(0.28, 0.45, kept));
+      c += mix(uLitC, vec3(1.0), 0.4) * 0.25 * pow(1.0 - abs(n.z), 2.0);
+    }
+    gl_FragColor = vec4(c, 1.0);
+  }`;
+const FRAG_GLASS = /* glsl */`
+  uniform vec3 uColor, uLitC;
+  uniform float uLit;
+  varying vec3 vN;
+  void main() {
+    float rim = pow(1.0 - abs(normalize(vN).z), 2.0), lit = step(0.2, uLit);
+    gl_FragColor = vec4(mix(uColor, uLitC, 0.5 * lit), 0.2 + 0.3 * rim + 0.25 * lit);
+  }`;
+const FRAG_INK = /* glsl */`
+  uniform float uId, uLitS;
+  varying vec3 vN;
+  void main() {
+    gl_FragColor=vec4(normalize(vN).xy*.5+.5,(floor(uLitS*20.+.5)*16.+floor(uId/256.))/255.,mod(uId,256.)/255.);
+  }`;
+const FRAG_GHOST = /* glsl */`
+  uniform vec3 uInk;
+  uniform float uGhost;
+  varying vec3 vN;
+  void main() { float rim = pow(1.0 - abs(normalize(vN).z), 1.5); gl_FragColor = vec4(uInk, uGhost * (0.35 + 0.65 * rim)); }`;
+const colorMats = new Map();
+function colorMat(tone) {
+  if (colorMats.has(tone)) return colorMats.get(tone);
+  const glass = tone === 'glass';
+  const m = new THREE.ShaderMaterial({
+    defines:tone==='plasma'?{PLASMA:1}:tone==='arrayTile'?{ARMOUR:1}:{},uniforms: { ...U, uColor: { value: new THREE.Color(TONES[tone] || '#cccccc') }, uLit: { value: 0 } },
+    vertexShader: VERT, fragmentShader: glass ? FRAG_GLASS : FRAG_COLOR,
+    side: glass ? THREE.FrontSide : THREE.DoubleSide, transparent: glass, depthWrite: !glass,
+  });
+  colorMats.set(tone, m);
+  return m;
+}
+const INK = new THREE.ShaderMaterial({ uniforms: { uId: { value: 0 }, uLitS: { value: 0 } }, vertexShader: VERT, fragmentShader: FRAG_INK, side: THREE.DoubleSide });
+const GHOST = new THREE.ShaderMaterial({ uniforms: { uInk: U.uInk, uGhost: U.uGhost }, vertexShader: VERT, fragmentShader: FRAG_GHOST, transparent: true, depthWrite: false });
+// Shared materials take each mesh's own state just before it draws.
+function perMesh(r, s, c, g, material) {
+  const u = material.uniforms;
+  if (material === INK) { u.uId.value = this.userData.inkId; u.uLitS.value = this.userData.lit; }
+  else if (u.uLit) u.uLit.value = this.userData.lit;
+  material.uniformsNeedUpdate = true;
+}
+const solids = [];
+const FINE = new Set(['bolt']); // fasteners only clutter the ghost
+let nextId = 0;
+function register(mesh, tone, o) {
+  // Alpha holds the low byte, blue holds the high bits and highlight level.
+  Object.assign(mesh.userData, { part: o.part, tone, lit: 0, colorMat: mesh.material, inkId: solids.length+1 });
+  mesh.onBeforeRender = perMesh;
+  if (tone === 'glass') mesh.renderOrder = 10;
+  solids.push(mesh);
+}
+function paint(geometry, tone, o) { const m = new THREE.Mesh(geometry, colorMat(tone)); register(m, tone, o); return m; }
+paint.instanced = (geometry, tone, matrices, o) => {
+  const m = new THREE.InstancedMesh(geometry, colorMat(tone), matrices.length);
+  matrices.forEach((x, i) => m.setMatrixAt(i, x));
+  m.instanceMatrix.needsUpdate = true;
+  m.computeBoundingSphere(); m.computeBoundingBox();
+  register(m, tone, o);
+  return m;
+};
+
+// ---------- Build the machine and index its pieces and sub-parts ----------
+const dev = window.MachineGeometry.build(THREE, paint);
+scene.add(dev.root);
+dev.root.updateMatrixWorld(true);
+const pieces = dev.pieces;
+const piecesOf = new Map();
+const subNames = new Set();
+for (const pc of pieces) {
+  const part = pc.userData.part;
+  if (!piecesOf.has(part)) piecesOf.set(part, []);
+  piecesOf.get(part).push(pc);
+  pc.userData.q = pc.parent.getWorldQuaternion(new THREE.Quaternion());
+  pc.userData.restBox = new THREE.Box3();
+  Object.assign(pc.userData, { dp: 0, tp: 0, dHold: 0, ghost: false });
+  pc.traverse((m) => {
+    if (!m.isMesh) return;
+    m.userData.piece = pc;
+    m.userData.sp = 0;
+    const g = m.geometry;
+    if (!g.boundingBox) g.computeBoundingBox();
+    m.userData.restBox = m.isInstancedMesh ? m.boundingBox.clone().applyMatrix4(m.matrixWorld) : g.boundingBox.clone().applyMatrix4(m.matrixWorld);
+    pc.userData.restBox.union(m.userData.restBox);
+    subNames.add(`${part}|${m.userData.sub}`);
+  });
+  if (!pc.userData.label) console.warn(`A piece of ${part} has no label: name pieces by where they sit.`);
+}
+for (const p of DOCS.PARTS) if (!piecesOf.has(p.id)) console.error(`Part ${p.id} is documented but not drawn`);
+for (const part of piecesOf.keys()) if (!partById.has(part)) console.error(`Part ${part} is drawn but not documented`);
+checkData(subNames);
+const machineBox = pieces.reduce((b, pc) => b.union(pc.userData.restBox), new THREE.Box3());
+const fit = { half: machineBox.getBoundingSphere(new THREE.Sphere()).radius * 1.1 }; // zoom 1 shows about this half-height
+const comesApart = (part) => (piecesOf.get(part) || []).some((pc) => { let any = false; pc.traverse((m) => { if (m.isMesh && m.userData.ex.lengthSq() > 1e-9) any = true; }); return any; });
+const subsOf = (part) => { const out = new Map(); for (const pc of piecesOf.get(part) || []) { const seen = new Set(); pc.traverse((m) => { if (m.isMesh && !seen.has(m.userData.sub)) { seen.add(m.userData.sub); out.set(m.userData.sub, (out.get(m.userData.sub) || 0) + 1); } }); } return out; };
+
+// ---------- Render targets and the post pass: colour + ink edges + selection line ----------
+const rtInk = new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1) });
+rtInk.texture.minFilter=rtInk.texture.magFilter=THREE.NearestFilter;
+const rtColor = new THREE.WebGLRenderTarget(1, 1);
+const post = new THREE.ShaderMaterial({
+  uniforms: { tColor: { value: rtColor.texture }, tInk: { value: rtInk.texture }, tDepth: { value: rtInk.depthTexture }, uTexel: { value: new THREE.Vector2(1, 1) },
+    uRange: { value: camera.far - camera.near }, uInk: U.uInk, uLitC: U.uLitC, uDetail: { value: 1 }, uDpr: U.uDpr, uDepthT: { value: 0.4 } },
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+  fragmentShader: /* glsl */`
+    uniform sampler2D tColor, tInk, tDepth;
+    uniform vec2 uTexel;
+    uniform float uRange, uDetail, uDpr, uDepthT;
+    uniform vec3 uInk, uLitC;
+    varying vec2 vUv;
+    vec4 inkAt(vec2 uv) {vec4 v=texture2D(tInk,uv);v.b=floor(v.b*255./16.+.01)/20.;return v;}
+    float dep(vec2 uv) { return texture2D(tDepth, uv).x * uRange; } // orthographic: depth is linear, in cm
+    vec3 nrm(vec4 t) { vec2 xy = t.xy * 2.0 - 1.0; return vec3(xy, sqrt(max(0.0, 1.0 - dot(xy, xy)))); }
+    void main() {
+      vec4 c0 = inkAt(vUv);
+      vec3 n0 = nrm(c0);
+      float d0 = dep(vUv), lap = -4.0 * d0, ne = 0.0, ide = 0.0;
+      for (int i = 0; i < 4; i++) {
+        vec2 o = (i == 0 ? vec2(1.0, 0.0) : i == 1 ? vec2(-1.0, 0.0) : i == 2 ? vec2(0.0, 1.0) : vec2(0.0, -1.0)) * uTexel * uDpr * .60;
+        vec4 t = inkAt(vUv + o);
+        lap += dep(vUv + o);
+        if (c0.a > 0.0 && t.a > 0.0) ne = max(ne, 1.0 - dot(n0, nrm(t)));
+        ide = max(ide, step(0.002, abs(t.a - c0.a)));
+      }
+      lap = abs(lap);
+      // Where depth jumps (an outline), the normal turns (a crease) or the mesh changes. Lines inside a part fade as
+      // the view zooms out (uDetail); outlines, and every line of a selected part, stay full.
+      float eD = smoothstep(uDepthT, uDepthT * 3.0, lap), eN = smoothstep(0.2, 0.55, ne) * 0.72;
+      float outline = max(eD, ide * 0.95) * smoothstep(1.5, 4.0, lap);
+      float e = mix(outline, max(max(eD, eN), ide * 0.95), c0.b > 0.4 ? 1.0 : uDetail);
+      vec3 c = mix(texture2D(tColor, vUv).rgb, uInk, clamp(e, 0.0, 1.0) * 0.47);
+      // The selection's line: just inside a lit part's own silhouette, never on a part in front of it.
+      if(c0.a==0. && d0>uRange-.1){
+        vec2 xy=(vUv-.5)*vec2(1.,1.);
+        float dotGrid=1.-smoothstep(.42,1.05,length(mod(gl_FragCoord.xy/uDpr,23.)-11.5));
+        c+=.015-.027*length(xy)-dotGrid*.145;
+      }
+      if(d0<uRange-.1){
+        float occlusion=0.;
+        for(int i=0;i<12;i++){
+          float a=float(i)*2.39996;
+          vec2 offset=vec2(cos(a),sin(a))*(2.5+float(i)*.97);
+          float delta=d0-dep(vUv+offset*uTexel*uDpr);
+          occlusion+=smoothstep(2.,9.,delta)*(1.-smoothstep(15.,120.,delta));
+        }
+        c*=1.-.032*occlusion;
+      }
+      float behind = c0.b;
+      for (int i = 0; i < 8; i++) {
+        float a = float(i) * 0.785398;
+        vec2 uv = vUv + vec2(cos(a), sin(a)) * uTexel * uDpr * 1.5;
+        if (dep(uv) > d0 + 0.5) behind = min(behind, inkAt(uv).b);
+      }
+      float line = c0.b > 0.2 && behind < c0.b - 0.1 ? 1.0 : 0.0;
+      gl_FragColor = vec4(mix(c, mix(uLitC, uInk, c0.b > 0.4 ? 0.3 : 0.0), line * 0.9), 1.0);
+    }`,
+  depthTest: false, depthWrite: false,
+});
+const postScene = new THREE.Scene(), postCam = new THREE.Camera();
+{ const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2)); const m = new THREE.Mesh(g, post); m.frustumCulled = false; postScene.add(m); }
+
+// ---------- State ----------
+const state = { plasma:true,cut:true, explode: false, spread: 1, ep: 0, spreadNow: 1, select: null, selPiece: null, hover: null };
+const iso = { unit:0,part: null, focus: null, apart: false, apartSpread: 1, apartNow: 1, step: null, context: true, pins: [], hot: null, saved: null, history: [] };
+const keptBy = new Map(); // each part keeps its sheets for when you come back to it
+let dirty = true, hasDrawn = false, W = 1, H = 1, dpr = 1;
+
+// ---------- Turntable camera: azimuth about z, elevation, orthographic zoom, pan ----------
+const HOME = { az: -68, el: 26 };
+const ZMIN = 0.2, ZMAX = 450;
+const view = { az: HOME.az, el: HOME.el, zoom: 1, target: new V3() };
+const goal = { az: HOME.az, el: HOME.el, zoom: 1, target: new V3() };
+const home = { zoom: 1 };
+let glide = null, touched = false, homed = false;
+function basis(az, el) {
+  const a = az * DEG, e = el * DEG;
+  const dir = new V3(Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)); // target to camera
+  const right = new V3(-Math.sin(a), Math.cos(a), 0);
+  return { dir, right, up: new V3().crossVectors(dir, right) };
+}
+const snapshot = (v) => ({ az: v.az, el: v.el, zoom: v.zoom, target: v.target.clone() });
+const setTo = (dst, src) => { dst.az = src.az; dst.el = src.el; dst.zoom = src.zoom; dst.target.copy(src.target); };
+// The room the bars leave: the inspect bar covers the top of the view while a part is inspected.
+const phone = matchMedia('(max-width: 660px)');
+const PEEK = 0.3; // the share of the view the bottom sheet covers when it peeks: keep equal to --peek in the CSS
+function insets() {
+ const b=$('isobar'), mobile=phone.matches;
+ const bottom=mobile?Math.round(H*PEEK):0;
+ return {l:0,r:0,t:b.hidden? (mobile?70:68) : b.offsetTop+b.offsetHeight+6,
+ b:bottom+(b.hidden?$('modes').offsetHeight+(mobile?17:60):mobile?8:74)};
+}
+function shownMesh(m){
+ const pc=m.userData.piece,mode=m.userData.mode,id=m.userData.part;
+ if(iso.unit&&id!=='lower')return false;
+ if (iso.unit && id==='lower') return iso.focus===pc && mode==='unit';
+ if(mode==='unit') return false;
+ if(id==='plasma' && (!state.plasma||state.explode||iso.part) && iso.part!=='plasma')return false;
+ if (!iso.part && state.cut&&!state.explode && (mode==='front'||pc.userData.front) && state.select!==id)return false;
+ return true;
+}
+// Project the actual mesh vertices and instance bounds. A rotated world box
+// would waste almost half the available space for a round machine.
+function bounds(list,at=goal){
+ const {right,up,dir}=basis(at.az,at.el), out=new THREE.Box3(),q=new V3(),v=new V3(),matrix=new THREE.Matrix4();
+ const point=(p)=>out.expandByPoint(q.set(p.dot(right),p.dot(up),p.dot(dir)));
+ for(const pc of list)for(const m of pc.children){
+   if(!shownMesh(m))continue;
+   const o=pieceGoal(pc).addScaledVector(m.userData.ex,iso.apartSpread*subOff(pc,m.userData.sub));
+   matrix.copy(pc.parent.matrixWorld).multiply(new THREE.Matrix4().makeTranslation(o.x,o.y,o.z));
+   if(m.userData.mode==='unit')matrix.multiply(new THREE.Matrix4().makeRotationZ(dev.angleOf(iso.unit-1)*DEG));
+   if(m.isInstancedMesh){
+     const b=m.boundingBox;
+     for(let j=0;j<8;j++)point(v.set(j&1?b.min.x:b.max.x,j&2?b.min.y:b.max.y,j&4?b.min.z:b.max.z).applyMatrix4(matrix));
+   }else{
+     const p=m.geometry.attributes.position;
+     for(let j=0;j<p.count;j++)point(v.fromBufferAttribute(p,j).applyMatrix4(matrix));
+   }
+ }
+ return out;
+}
+function frameParts(list,pad){
+ const {right,up,dir}=basis(goal.az,goal.el),b=bounds(list),ins=insets();
+ const size=b.getSize(new V3()),c=b.getCenter(new V3());
+ if(b.isEmpty())return;
+ goal.zoom=clamp(2*fit.half/(pad*Math.max(size.x/Math.max(W-4,40),size.y/Math.max(H-ins.t-ins.b,40))*H),ZMIN,ZMAX);
+ const scale=H*goal.zoom/(2*fit.half);
+ goal.target.copy(right).multiplyScalar(c.x).addScaledVector(up,c.y+(ins.t-ins.b)/(2*scale)).addScaledVector(dir,c.z);
+}
+function projectedRect(id){
+ const list=iso.focus?.userData.part===id?[iso.focus]:piecesOf.get(id);
+ const b=bounds(list,view),r=canvas.getBoundingClientRect(),{right,up}=basis(view.az,view.el),s=ppwNow();
+ const x=r.left+W/2-view.target.dot(right)*s,y=r.top+H/2+view.target.dot(up)*s;
+ return b.isEmpty()?{left:r.left+W/2,right:r.left+W/2,top:r.top+H/2,bottom:r.top+H/2}:{left:x+b.min.x*s,right:x+b.max.x*s,top:y-b.max.y*s,bottom:y-b.min.y*s};
+}
+function axes(){
+ const {right,up}=basis(view.az,view.el);
+ $('axes').innerHTML=[['X',right.x,-up.x,'#c74c45'],['Y',right.y,-up.y,'#25805f'],['Z',right.z,-up.z,'#2464c9']].map(([l,x,y,c])=>'<g fill="'+c+'"><path stroke="'+c+'" stroke-width="2" d="M0 0L'+x*29+' '+y*29+'"/><circle cx="'+x*29+'" cy="'+y*29+'" r="3"/><text x="'+x*41+'" y="'+(y*41+4)+'" text-anchor="middle">'+l+'</text></g>').join('')+'<circle r="4" fill="#54687f"/>';
+}
+function startGlide(dur, delay = 0) { glide = reduce.matches || !dur ? null : { at: now() + delay, dur, from: null }; if (!glide) setTo(view, goal); dirty = true; }
+// Any camera input takes over where the camera is: a glide never fights the user.
+function stopGlide() { if (glide) { setTo(goal, view); glide = null; } }
+function homeView(cut = false) {
+  goal.az = HOME.az; goal.el = HOME.el;
+  // Home frames where the pieces are headed (exploded or not); the line fade keeps the assembled zoom as its yardstick.
+  $('cameraView').value='home';
+  frameParts(pieces,1.08);
+  if (!state.explode) home.zoom = goal.zoom;
+  if (cut) setTo(view, goal); else startGlide(0.8);
+}
+function placeCamera() {
+  const { dir } = basis(view.az, view.el), halfH = fit.half / view.zoom, aspect = W / H;
+  Object.assign(camera, { left: -halfH * aspect, right: halfH * aspect, top: halfH, bottom: -halfH });
+  camera.position.copy(view.target).addScaledVector(dir, DIST);
+  camera.lookAt(view.target);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  // A line needs a depth step of about 2.5 pixels at this zoom (0.05 to 0.45 cm): no lines across curved faces at
+  // home, small steps still drawn close up. Outlines (a 1.5 to 4 cm jump and more) stay full at every zoom.
+  post.uniforms.uDepthT.value = Math.min(0.45, Math.max(0.05, ((2 * halfH) / H) * 2.5));
+}
+const ppwNow = () => H / (2 * fit.half / view.zoom);
+function orbitBy(dx, dy) { $('cameraView').value='free'; stopGlide(); touched = true; goal.az -= dx * 0.4; goal.el = clamp(goal.el + dy * 0.3, -85, 85); }
+function panBy(dx, dy) { stopGlide(); touched = true; const { right, up } = basis(goal.az, goal.el), k = 1 / ppwNow(); goal.target.addScaledVector(right, -dx * k).addScaledVector(up, dy * k); }
+function zoomAt(f, cx = W / 2, cy = H / 2) { // zoom toward a point of the view, so what is under the pointer stays there
+  stopGlide(); touched = true;
+  const z0 = goal.zoom, z1 = clamp(z0 * f, ZMIN, ZMAX), { right, up } = basis(goal.az, goal.el);
+  const k = (1 / (H / (2 * fit.half / z0))) - (1 / (H / (2 * fit.half / z1)));
+  goal.target.addScaledVector(right, (cx - W / 2) * k).addScaledVector(up, -(cy - H / 2) * k);
+  goal.zoom = z1;
+}
+
+// ---------- Where things go: explode, inspect lift, take apart and its steps ----------
+const stepsOf = (part) => DOCS.ORDER[part]?.steps || [];
+const takenApart = (pc) => iso.apart && iso.part === pc.userData.part && iso.focus === pc;
+function subOff(pc, sub) {
+  if (!takenApart(pc)) return 0;
+  const steps = stepsOf(pc.userData.part);
+  if (!steps.length || iso.step == null) return 1;
+  const i = steps.findIndex((s) => s.subs.includes(sub));
+  return i >= 0 && i < iso.step ? 1 : 0;
+}
+function pieceGoal(pc) {
+  const o = new V3();
+  if (state.explode) o.addScaledVector(pc.userData.apart, state.spread);
+  if (iso.part === pc.userData.part) o.add(pc.userData.detach);
+  return o;
+}
+// The box a piece is headed for, so the camera frames where things will be, not where they are mid-move.
+function boxOfPiece(pc, atRest = false) {
+  const off = atRest ? new V3() : pieceGoal(pc), b = new THREE.Box3();
+  pc.traverse((m) => {
+    if (!m.isMesh) return;
+    const k = atRest ? 0 : iso.apartSpread * subOff(pc, m.userData.sub);
+    b.union(m.userData.restBox.clone().translate(off.clone().addScaledVector(m.userData.ex, k).applyQuaternion(pc.userData.q)));
+  });
+  return b;
+}
+const boxOfPart = (id) => (piecesOf.get(id) || []).reduce((b, pc) => b.union(boxOfPiece(pc)), new THREE.Box3());
+
+// ---------- Visibility, ghosts and the highlight ----------
+function refreshPieces() {
+  for (const pc of pieces) {
+    const part = pc.userData.part;
+    pc.userData.ghost = !!iso.part && (part !== iso.part || (!!iso.focus && pc !== iso.focus));
+    pc.visible = !(pc.userData.ghost && !iso.context);
+  }
+  dirty = true;
+}
+function refreshLit() {
+  const h = state.hover;
+  for (const m of solids) {
+    const pc = m.userData.piece, part = m.userData.part, sub = m.userData.sub;
+    let lit = 0;
+    if (iso.part) {
+      if (part === iso.part && !pc.userData.ghost) {
+        if (iso.hot === sub) lit = 0.55;
+        else if (iso.pins.includes(sub)) lit = 0.45;
+        else if (h && h.part === part && h.sub === sub) lit = 0.3;
+      }
+    } else if (state.select === part) lit = 0.45;
+    else if (h && h.part === part) lit = 0.3;
+    m.userData.lit = lit;
+  }
+  U.uFocus.value = solids.some((m) => m.userData.lit > 0.4) ? (iso.part ? 0.25 : 0.45) : 0;
+  dirty = true; ov.dirty = true;
+}
+
+// ---------- Picking, forgiving a near miss: the smallest part within 12 px (24 px on touch) ----------
+const ray = new THREE.Raycaster();
+let pickBuffer=null;
+function pixel(x,y){
+ if(x<0||y<0||x>=W||y>=H||!renderer)return null;
+ if(!pickBuffer){
+   pickBuffer=new Uint8Array(rtInk.width*rtInk.height*4);
+   renderer.readRenderTargetPixels(rtInk,0,0,rtInk.width,rtInk.height,pickBuffer);
+ }
+ const n=4*((rtInk.height-1-Math.floor(y*dpr))*rtInk.width+Math.floor(x*dpr));
+ return solids[pickBuffer[n+3]+256*(pickBuffer[n+2]&15)-1]||null;
+}
+function pickAt(x,y,exact=false){
+ let mesh=pixel(x,y);
+ if(!mesh&&!exact)for(let f=3;!mesh&&f<=(coarse?24:12);f+=3)for(let i=0;i<12&&!mesh;i++)mesh=pixel(x+Math.cos(i*.524)*f,y+Math.sin(i*.524)*f);
+ if(!mesh)return null;
+ if(!exact&&mesh.isInstancedMesh){
+   ray.setFromCamera(new THREE.Vector2(x/W*2-1,1-y/H*2),camera);
+   return {mesh,inst:ray.intersectObject(mesh,false)[0]?.instanceId};
+ }
+ return {mesh,inst:null};
+}
+const nameOf = (hit) => {
+  const m = hit.mesh, pc = m.userData.piece, part = partById.get(m.userData.part);
+  if (!iso.part) return `${part.name} · ${pc.userData.label}`;
+  return m.isInstancedMesh && hit.inst != null ? `${m.userData.sub}: ${hit.inst + 1} of ${m.count}` : m.userData.sub;
+};
+
+// ---------- Actions: every button, key, link, voice or hand command calls these and nothing else ----------
+function select(id, pc = null) {
+  if (id && !partById.has(id)) return;
+  if(id==='plasma')setPlasma(true);
+  state.select = id; state.selPiece = pc;
+  refreshLit(); renderList(); renderRecord();
+  if(id){announce(partById.get(id).name+' selected');focusRecord()}
+}
+function setExplode(on) {
+  state.explode = !!on;
+  $('plasmaSwitch').hidden=on||!state.cut;
+  $('bCut').setAttribute('aria-pressed',String(state.cut&&!on));
+  $('bFull').setAttribute('aria-pressed',String(!state.cut&&!on));
+  $('bExplode').setAttribute('aria-pressed', String(state.explode));
+  $('spreadWrap').hidden = !state.explode;
+  announce(state.explode ? 'Exploded' : 'Assembled');
+  // An explicit action may move the camera; once the user has turned the view, it stays where they put it.
+  if (iso.part) frameIsolated(0.6); else if (homed) {frameParts(pieces,1.08);startGlide(.8)}
+  dirty = true;
+}
+function setSpread(v) {
+  v = clamp(+v, 0.4, 2.5);
+  if (iso.apart) { iso.apartSpread = v; $('sApart').value = v; frameIsolated(0.4); }
+  else { state.spread = v; $('sSpread').value = v; $('oSpread').textContent = `${v.toFixed(1)}×`; if (homed && !iso.part) {frameParts(pieces,1.08);startGlide(.5)} }
+  dirty = true;
+}
+function frameIsolated(dur = 0, delay = 0) {
+  if (!iso.part) return;
+  const list = iso.focus ? [iso.focus] : piecesOf.get(iso.part);
+  frameParts(list,iso.focus?1.19:1.12);
+  startGlide(dur, delay);
+}
+// Going in mirrors coming back: the rest turns to a ghost, then the part lifts out while the camera glides to it.
+function inspect(id, focus = null, o = {}) {
+  if (!partById.has(id)) return;
+  if(!piecesOf.get(id).includes(focus))focus=null;
+  collapsePanel();const entering = !iso.part;
+  if (entering) iso.saved = snapshot(goal);
+  if (iso.part && iso.part !== id) { keptBy.set(iso.part, iso.pins); if (!o.back) iso.history = [...iso.history, { part: iso.part, focus: iso.focus }].slice(-20); }
+  if(iso.part!==id)iso.pins=[...(keptBy.get(id)||[])];
+  if(iso.part!==id||!focus){iso.apart=false;iso.step=null;}
+  for (const pc of pieces) pc.userData.dHold = !reduce.matches && pc.userData.part === id && pc.userData.dp < 0.5 ? now() + 0.3 : 0;
+  iso.part = id; iso.focus = focus; iso.hot = null; state.select = id; state.hover = null;
+  iso.unit=0;
+  refreshPieces(); refreshLit(); renderIsobar(); renderList(); renderRecord();focusRecord();
+  frameIsolated(1.1, entering ? 0.3 : 0);
+  const n = piecesOf.get(id).length;
+  announce(`Inspecting ${focus ? focus.userData.label : partById.get(id).name}${!focus && n > 1 ? `, all ${n}` : ''}`);
+}
+function endInspect() {
+  if (!iso.part) return;
+  keptBy.set(iso.part, iso.pins);
+  const was = iso.part;state.selPiece=iso.focus;iso.unit=0;
+  Object.assign(iso, { part: null, focus: null, apart: false, step: null, pins: [], hot: null, history: [] });
+  state.select = was;
+  refreshPieces(); refreshLit(); renderIsobar(); renderList(); renderRecord();
+  if (iso.saved) { const {az,el}=goal;setTo(goal, iso.saved);if(az!==goal.az||el!==goal.el){goal.az=az;goal.el=el;frameParts(pieces,1.08);$('cameraView').value='free'} startGlide(1.2); }focusRecord();
+  announce('Back to the assembly');
+}
+function setFocus(pc) {
+  if (!iso.part) return;
+  iso.unit=0;iso.focus = pc; iso.step = null;
+  if (!pc) iso.apart = false;
+  refreshPieces(); refreshLit(); renderIsobar(); renderRecord();
+  frameIsolated(0.9);
+  announce(pc ? `${pc.userData.label}, ${piecesOf.get(iso.part).indexOf(pc) + 1} of ${piecesOf.get(iso.part).length}` : 'Every piece');
+}
+function stepPiece(d) {
+  if (!iso.part) return;
+  if(iso.unit){setUnit(1+(iso.unit-1+d+38)%38);return}
+  const list = piecesOf.get(iso.part);
+  if (list.length < 2) return;
+  const i = iso.focus ? list.indexOf(iso.focus) : d > 0 ? -1 : 0;
+  setFocus(list[(i + d + list.length) % list.length]);
+}
+// A part with several pieces is taken apart one piece at a time, starting with the one nearest the viewer.
+function setApart(on) {
+  if (!iso.part) return;
+  iso.unit=0;
+  if (on && !comesApart(iso.part)) { announce('Nothing on this part comes off: it is one piece, or welded'); return; }
+  if (on && !iso.focus) {
+    const { dir } = basis(goal.az, goal.el);
+    iso.focus = piecesOf.get(iso.part).reduce((a, pc) => (pc.userData.restBox.getCenter(new V3()).dot(dir) > a.userData.restBox.getCenter(new V3()).dot(dir) ? pc : a));
+    refreshPieces();
+  }
+  iso.apart = !!on; iso.step = null;
+  refreshLit(); renderIsobar(); renderRecord();
+  frameIsolated(0.8);
+  announce(iso.apart ? 'Taken apart' : 'Put back together');
+}
+function setUnit(n){
+ if(iso.part!=='lower')return;
+ if(n&&!iso.focus){const {dir}=basis(goal.az,goal.el);iso.focus=piecesOf.get('lower').reduce((a,b)=>a.userData.restBox.getCenter(new V3()).dot(dir)>b.userData.restBox.getCenter(new V3()).dot(dir)?a:b)}
+ iso.unit=clamp(Math.round(n),0,38);iso.apart=false;iso.step=null;
+ for(const m of solids)if(m.userData.mode==='unit')m.rotation.z=dev.angleOf(iso.unit-1)*DEG;
+ refreshPieces();refreshLit();renderIsobar();renderRecord();frameIsolated(.85);
+}
+function setPlasma(on){state.plasma=!!on;$('plasmaSwitch').setAttribute('aria-checked',String(state.plasma));dirty=true;ov.dirty=true}
+$('plasmaSwitch').onclick=()=>{if(state.select==='plasma')select(null);setPlasma(!state.plasma)};
+function setMode(mode){state.cut=mode==='cut';setExplode(mode==='explode')}
+function setStep(n) {
+  const N = stepsOf(iso.part).length;
+  if (!iso.apart || !N) return;
+  iso.step = n == null ? null : clamp(Math.round(n), 1, N);
+  renderIsobar(); frameIsolated(0.6); dirty = true;
+  announce(iso.step ? `Step ${iso.step} of ${N}: ${stepsOf(iso.part)[iso.step - 1].say}` : 'Every sub-part off');
+}
+const stepBy = (d) => { const N = stepsOf(iso.part).length, s = iso.step ?? 0; setStep(((s + d + N + 1) % (N + 1)) || null); };
+function setGhost(on) { iso.context = !!on; $('bGhost').setAttribute('aria-pressed', String(iso.context)); refreshPieces(); }
+function keep(sub) {
+  if (!iso.part || iso.pins.includes(sub)) { revealSheet(sub); return; } // a click never closes a sheet
+  iso.pins = [...iso.pins, sub];
+  refreshLit(); renderRecord(); revealSheet(sub);
+  announce(`${sub}: sheet kept, ${iso.pins.length} kept`);
+}
+function unkeep(sub) { iso.pins = iso.pins.filter((s) => s !== sub); if (iso.hot === sub) iso.hot = null; refreshLit(); renderRecord(); announce(`${sub}: sheet closed`); }
+function revealSheet(sub) {
+  const c = [...document.querySelectorAll('#record > .sheet')].find((e) => e.dataset.sub === sub), panel = $('panel');
+  if (c) {
+    c.tabIndex=-1;c.focus({preventScroll:true});
+    const pr = panel.getBoundingClientRect(), cr = c.getBoundingClientRect();
+    const top = pr.top + [...panel.querySelectorAll('.handle, .rhead')].reduce((h, e) => h + (e.offsetParent ? e.offsetHeight : 0), 0) + 8;
+    if (cr.top < top || cr.bottom > pr.bottom) panel.scrollTop += cr.top - top; // its header first, below the title
+  }
+  ov.dirty = true;
+}
+// Esc steps back one level at a time and never closes a kept sheet.
+function back() {
+  if (iso.unit) setUnit(0);
+  else if (iso.part && iso.step != null) setStep(null);
+  else if (iso.apart) setApart(false);
+  else if (iso.focus && piecesOf.get(iso.part).length > 1) setFocus(null);
+  else if (iso.part) endInspect();
+  else if (state.select) select(null);
+}
+function setTheme(name, o = {}) {
+  if (!THEMES[name] || (!SHIPPED.includes(name) && !o.unshipped)) return;
+  const t = THEMES[name];
+  document.documentElement.className = `t-${name}`;
+  if (SHIPPED.includes(name)) try { localStorage.setItem('anatomy-theme', name); } catch { /* storage unavailable */ }
+  U.uPaper.value.set(t.paper); U.uInk.value.set(t.ink); U.uLitC.value.set(t.lit); U.uFlat.value = t.flat; U.uGhost.value = t.ghost;
+  $('theme').value = name; dirty = true; ov.dirty = true;
+}
+const themeName = () => document.documentElement.className.replace(/^t-/, '');
+
+// ---------- The panel: parts list, part record, sheets ----------
+function renderList() {
+  const q = $('search').value.trim().toLowerCase(), list = $('list');
+  list.replaceChildren();
+  for (const g of DOCS.GROUPS) {
+    const parts = DOCS.PARTS.filter((p) => p.group === g.id && (!q || [p.name, p.what, ...subsOf(p.id).keys(),...(p.specs || []).flat()].join(' ').toLowerCase().includes(q)));
+    if (!parts.length) continue;
+    list.append(el('li', 'grp', g.name));
+    for (const p of parts) {
+      const li = el('li'), b = el('button', `row${state.select === p.id ? ' on' : ''}`), n = (piecesOf.get(p.id) || []).length;
+      const name=el('span'),dot=el('span','dot');dot.style.background=p.color;name.append(dot,p.name);
+      b.append(name, el('span', 'num', n > 1 ? `× ${n}` : ''));
+      b.dataset.part = p.id;
+      b.onclick = () => (iso.part ? inspect(p.id) : select(p.id));
+      b.ondblclick = () => inspect(p.id);
+      b.onmouseenter = b.onfocus = () => { if (!iso.part) { state.hover = { part: p.id }; refreshLit(); } };
+      b.onmouseleave = b.onblur = () => { if (!iso.part) { state.hover = null; refreshLit(); } };
+      const go=el('button','inspect');go.innerHTML=icon('right');go.setAttribute('aria-label','Inspect '+p.name); go.title = `Inspect ${p.name} on its own (I)`; go.onclick = () => inspect(p.id);
+      li.append(b, go); list.append(li);
+    }
+  }
+  if (!list.children.length) list.append(el('li', '', `Nothing matches “${q}”.`));
+}
+function specTable(rows) {
+  const t = el('table');
+  // An 'awaiting' row has no value (null): its chip alone says "Awaiting owner data", on screen and in print.
+  for (const [label, value, tg] of rows) { const tr = el('tr'), td = el('td', 'num', value == null || tagList(tg).includes('awaiting') ? '' : value); td.append(...chips(tg)); tr.append(el('td', '', label), td); t.append(tr); }
+  return t;
+}
+function sheetCard(sub) {
+  const d = DOCS.SUBDOCS[sheetKey(iso.part, sub)], card = el('section', `sheet${iso.hot === sub ? ' hot' : ''}`);
+  card.dataset.sub = sub;
+  const head = el('header'), x = el('button', '', '×');
+  x.setAttribute('aria-label', `Close the sheet for ${sub}`); x.onclick = () => unkeep(sub);
+  head.append(el('span', '', d?.title || sub), x);
+  card.append(head);
+  const n = subsOf(iso.part).get(sub), all = piecesOf.get(iso.part).length;
+  if (all > 1) card.append(el('div', 'chip', n === all ? `Same on all ${all}` : `On ${n} of ${all}`));
+  if (d) { if (d.material) card.append(el('p', '', `Material: ${d.material}`)); card.append(specTable(d.rows || [])); if (d.note) card.append(el('p', '', d.note)); }
+  else card.append(el('p', '', 'No separate data is published for this sub-part.'));
+  card.onmouseenter = () => { iso.hot = sub; refreshLit(); card.classList.add('hot'); };
+  card.onmouseleave = () => { iso.hot = null; refreshLit(); card.classList.remove('hot'); };
+  card.append(el('small','sourceNote','Reference only'));
+  return card;
+}
+function withTerms(text, used = new Set()) {
+  const p = el('p'), hits = [];
+  for (const g of DOCS.GLOSSARY || []) {
+    if (used.has(g.id)) continue;
+    const m = new RegExp(g.match.source, g.match.flags.replace('g', '')).exec(text);
+    if (m && !hits.some((h) => m.index < h.end && h.at < m.index + m[0].length)) { hits.push({ at: m.index, end: m.index + m[0].length, g }); used.add(g.id); }
+  }
+  let at = 0;
+  for (const h of hits.sort((a, b) => a.at - b.at)) {
+    p.append(text.slice(at, h.at));
+    const b = el('button', 'term', text.slice(h.at, h.end)), def = el('span', 'def', `${h.g.term}: ${h.g.def}`);
+    def.hidden = true; def.id = `def-${h.g.id}-${Math.random().toString(36).slice(2, 7)}`;
+    b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', def.id);
+    b.onclick = () => { def.hidden = !def.hidden; b.setAttribute('aria-expanded', String(!def.hidden)); if (!def.hidden) p.after(def); };
+    p.append(b); at = h.end;
+  }
+  p.append(text.slice(at));
+  return p;
+}
+let recordOf = null;
+function focusRecord(){const title=$('record').querySelector('h2');if(title){title.tabIndex=-1;title.focus({preventScroll:true})}}
+function renderRecord() {
+  const box = $('record'), id = iso.part || state.select, p = id && partById.get(id);
+  box.replaceChildren();
+  $('panel').classList.toggle('has-record', !!p);
+  if (id !== recordOf) { recordOf = id; $('panel').scrollTop = 0; } // a new record starts at its title
+  if(!p)return;
+  const n = piecesOf.get(id).length, terms = new Set();
+  const head = el('div', 'rhead');
+  const backList=el('button','','‹ All components');
+  backList.onclick=()=>{if(iso.part)endInspect();select(null);$('panel').scrollTop=0;$('list').querySelector('[data-part="'+id+'"]')?.focus()};
+  head.append(backList);
+  head.append(el('h2', '', `${p.name}${n > 1 ? ` ×${n}` : ''}`));
+  if (iso.focus) head.append(el('p', 'chip', iso.focus.userData.label));
+  box.append(head);
+  const basisNote=el('p','sourceNote','Drawn from '+(p.basis==='spec'?'published parameters':'public descriptions with schematic dimensions')+'.');
+  if(!iso.part&&state.selPiece)head.append(el('span','chip',state.selPiece.userData.label));
+  if(!iso.part){const b=el('button','primary','Inspect component');b.onclick=()=>{inspect(id,state.selPiece);collapsePanel()};box.append(b)}
+  if(id==='lower'&&!iso.unit){
+   const b=el('button','primary','Inside a PFU');b.onclick=()=>{if(!iso.part)inspect(id,state.selPiece);setUnit(19);collapsePanel()};box.append(b);
+  }
+  if(iso.apart){
+  const spread=el('label','phoneSpread','Spread'),input=el('input');input.type='range';input.min=.4;input.max=2.5;input.step=.1;input.value=iso.apartSpread;input.oninput=()=>setSpread(input.value);spread.append(input);box.append(spread)
+  }
+  if(id==='lower'&&iso.part&&!iso.unit)box.append(el('p','sourceNote',iso.focus?'Pick a row of blocks for its PFU cutaway.':'Select a sector, then a row of blocks to inspect its cooling channel.'));
+  if(iso.unit)box.append(el('p','','PFU '+iso.unit+' of 38 · Longitudinal cutaway. The tungsten, soft copper and cooling tube stay bonded. Select a layer to read its sheet.'));
+  if(iso.part&&!comesApart(id))box.append(el('p','sourceNote','Shown as a fixed assembly. No removable joint is modelled.'));
+  box.append(basisNote);
+  box.append(withTerms(p.what, terms));
+  const specs=el('section');specs.append(el('h3','','Specification'),specTable(p.specs||[]));
+  // Rows that differ from piece to piece: the piece in view, or every piece side by side.
+  const byPiece = Object.entries(p.pieces || {});
+  if (byPiece.length) {
+    box.append(el('h3', '', p.piecesHead || 'By piece'));
+    const shown = iso.focus ? byPiece.filter(([k]) => k === iso.focus.userData.label) : byPiece;
+    if (!shown.length) box.append(el('p', '', 'Nothing differs on this piece.'));
+    for (const [k, rows] of shown) { if (!iso.focus) box.append(el('p', '', k)); box.append(specTable(rows)); }
+  }
+  if (p.know) { specs.append(el('h3', '', 'Good to know')); specs.append(withTerms(p.know, terms)); }
+  if (iso.part) {
+    box.append(el('h3', '', 'Made of'));
+    for (const [sub, count] of subsOf(id)) {
+      if(id==='lower'&&iso.unit&&['Steel attachments','Water boxes','Support plate'].includes(sub))continue;
+      const b = el('button', 'made'); b.setAttribute('aria-pressed', String(iso.pins.includes(sub)));
+      b.append(el('span', '', sub), el('span', 'num', n > 1 ? `${count}/${n}` : ''));
+      b.onclick=()=>{if(id==='lower'&&!iso.unit&&['Copper interlayer','Twisted tape'].includes(sub))setUnit(19);keep(sub)};
+      b.onmouseenter = b.onfocus = () => { state.hover = { part: id, sub }; refreshLit(); };
+      b.onmouseleave = b.onblur = () => { state.hover = null; refreshLit(); };
+      box.append(b);
+    }
+    const preview=el('div');preview.id='preview';head.after(preview);
+    for(const sub of iso.pins) preview.after(sheetCard(sub));
+  }
+  box.append(specs);
+  const joins = DOCS.JOINS.filter(([a, b]) => a === id || b === id);
+  if (joins.length) {
+    box.append(el('h3', '', 'How it attaches'));
+    for (const [a, b, text, tags] of joins) {
+      const other = a === id ? b : a, row = el('p'), go = el('button', '', partById.get(other)?.name || other);
+      go.onclick = () => (iso.part ? inspect(other) : select(other));
+      row.append(go, ` ${text}`); for (const t of tags) row.append(chip(t)); box.append(row);
+    }
+  }
+  if ((p.sources || []).length) box.append(el('p', '', `Sources: ${p.sources.map((s) => `${s} · ${srcById.get(s)?.title || s}`).join('; ')}`));
+  const used = new Set([...(p.specs || []).flatMap((r) => tagList(r[2])), ...Object.values(p.pieces || {}).flat().flatMap((r) => tagList(r[2])), ...joins.flatMap((j) => j[3])]);
+  box.append(el('h3', '', 'What the tags mean'));
+  for (const t of used) box.append(el('p', '', `${tagLabel(t)}: ${srcById.has(t) ? srcById.get(t).title : TAG_KEY[t]}`));
+}
+function renderIsobar() {
+  const bar = $('isobar');
+  bar.hidden = !iso.part;
+  if (!iso.part) return;
+  const list = piecesOf.get(iso.part), N = stepsOf(iso.part).length;
+  $('isoName').textContent = partById.get(iso.part).name;
+  $('gPieces').hidden = !!iso.unit||list.length < 2;
+  $('bApart').hidden=!!iso.unit||!comesApart(iso.part);$('unitNav').hidden=!iso.unit;$('unitNum').value=iso.unit||19;
+  $('bAll').textContent = iso.focus ? `${iso.focus.userData.label} · ${list.indexOf(iso.focus) + 1}/${list.length}` : `All ${list.length}`;
+  $('bApart').setAttribute('aria-pressed', String(iso.apart));
+  $('bApart').disabled = !comesApart(iso.part);
+  $('bApart').title = comesApart(iso.part) ? 'Take apart (T)' : 'Nothing on this part comes off: it is one piece, or welded';
+  $('apartWrap').hidden = !iso.apart;
+  $('gSteps').hidden = !iso.apart || !N;
+  $('stepLbl').textContent = iso.step ? `Step ${iso.step} / ${N}` : 'All';
+  const cap = $('stepCap');
+  cap.hidden = !(iso.apart && iso.step);
+  if (!cap.hidden) { cap.textContent = `Step ${iso.step} of ${N}: ${stepsOf(iso.part)[iso.step - 1].say}. `; cap.append(...chips(DOCS.ORDER[iso.part].tag)); }
+}
+
+// ---------- The overlay: one leader line, drawn only while nothing moves ----------
+const ov = { dirty: true, at: 0, shown: false };
+function hideOverlay() { $('leader').setAttribute('visibility', 'hidden'); $('leaderEnd').setAttribute('visibility', 'hidden'); ov.shown = false; }
+// A point on the sub-part's surface nearest the sheet (a ring's middle is empty space; a bolt ring ends on one bolt).
+function subPoint(sub,toX,toY){
+  const r=canvas.getBoundingClientRect(),ins=insets();
+  for(let x=W-3;x>1;x-=2)for(let y=ins.t+1;y<H-ins.b;y+=2){
+    const m=pixel(x,y);
+    if(m?.userData.sub===sub&&m.userData.part===iso.part&&pixel(x-1,y)===m&&pixel(x,y+1)===m)return{x:r.left+x,y:r.top+y};
+  }
+  return null;
+}
+function layoutOverlay() {
+  ov.dirty = false;
+  const cards = [...document.querySelectorAll('.sheet')], card = cards.find((c) => c.dataset.sub === iso.hot) || cards[0];
+  if(!iso.part||!card) { hideOverlay(); return; }
+  const cr = card.getBoundingClientRect();
+  if (cr.top < document.querySelector('.rhead').getBoundingClientRect().bottom-1 || cr.top > innerHeight-20) { hideOverlay(); return; }
+  const sx = cr.left < W ? cr.left + 12 : cr.left, sy = cr.top + 14, p = subPoint(card.dataset.sub, sx, sy);
+  if (!p) { hideOverlay(); return; }
+  if(phone.matches&&$('panel').classList.contains('open')){hideOverlay();return}
+  const l = $('leader'), e = $('leaderEnd');
+  l.setAttribute('x1', sx); l.setAttribute('y1', sy); l.setAttribute('x2', p.x); l.setAttribute('y2', p.y); e.setAttribute('cx', p.x); e.setAttribute('cy', p.y);
+  l.setAttribute('visibility', 'visible'); e.setAttribute('visibility', 'visible'); ov.shown = true;
+}
+$('panel').addEventListener('scroll', () => { ov.dirty = true; hideOverlay(); });
+function describeView() {
+  const side = ['front', 'front-right', 'right', 'back-right', 'back', 'back-left', 'left', 'front-left'][Math.round((((view.az + 90) % 360) + 360) % 360 / 45) % 8];
+  const t = `Seen from the ${side}, ${Math.round(view.el)}° ${view.el >= 0 ? 'above' : 'below'}${iso.part ? `, inspecting ${partById.get(iso.part).name}` : ''}.`;
+  if ($('viewDesc').textContent !== t) $('viewDesc').textContent = t;
+}
+
+// ---------- Links: the state lives in the address, so a view can be shared and Back works ----------
+function linkOf() {
+  const kv = [];
+  if (iso.part) {
+    kv.push(['part', iso.part]);
+    if (iso.focus) kv.push(['piece', slug(iso.focus.userData.label)]);
+    if (iso.pins.length) kv.push(['sheets', iso.pins.map(slug).join(',')]);
+    if (iso.apart) kv.push(['apart', '1']);
+    if (iso.step) kv.push(['step', String(iso.step)]);
+  } else if (state.select) kv.push(['select', state.select]);
+  if(!iso.part&&state.select&&state.selPiece)kv.push(['piece',slug(state.selPiece.userData.label)]);
+  if(!state.plasma)kv.push(['plasma','0']);
+  if(!state.cut)kv.push(['cut','0']);
+  if(iso.unit)kv.push(['unit',iso.unit]);
+  if(iso.part&&!iso.context)kv.push(['ghost','0']);
+  if(iso.apart&&iso.apartSpread!==1)kv.push(['gap',iso.apartSpread.toFixed(1)]);
+  if (state.explode) kv.push(['explode', state.spread.toFixed(1)]);
+  if (homed) kv.push(['view', [((goal.az % 360) + 540) % 360 - 180, goal.el, goal.zoom, goal.target.x, goal.target.y, goal.target.z].map((v) => +v.toFixed(2)).join(',')]);
+  kv.push(['theme', themeName()]);
+  return `#${kv.map(([k, v]) => `${k}=${v}`).join('&')}`;
+}
+let linkKey = null, linkAt = 0;
+function writeLink() { // a new part or piece adds a history entry; anything else replaces the current one
+  const h = linkOf(), key = [iso.part, iso.focus?.userData.label, state.select].join('|');
+  if (h === location.hash) return;
+  if (linkKey !== null && key !== linkKey) history.pushState(null, '', h); else history.replaceState(null, '', h);
+  linkKey = key;
+}
+function applyLink(hash) {
+  const q = new URLSearchParams(hash.replace(/^#/,''));
+  if (q.has('theme')) setTheme(q.get('theme'));
+  setPlasma(q.get('plasma')!=='0');state.cut=q.get('cut')!=='0'; setExplode(q.has('explode'));setGhost(q.get('ghost')!=='0');
+  if (q.has('explode')) {state.spread=clamp(+q.get('explode')||1,.4,2.5);$('sSpread').value=state.spread;$('oSpread').textContent=state.spread.toFixed(1)+'×';if(!q.has('part'))frameParts(pieces,1.08)}
+  const part = q.get('part');
+  if (part && partById.has(part)) {
+    const list = piecesOf.get(part), w = q.get('piece');
+    const pc = w ? list.find((x) => slug(x.userData.label) === w) || list.find((x) => slug(x.userData.label).startsWith(w)) || null : null;
+    if (iso.part !== part || iso.focus !== pc) inspect(part, pc);
+    const subs = [...subsOf(part).keys()];
+    iso.pins = (q.get('sheets') || '').split(',').filter(Boolean).map((s) => subs.find((x) => slug(x) === s)).filter(Boolean);
+    if(!q.has('unit')&&iso.unit)setUnit(0);
+    if ((q.get('apart') === '1') !== iso.apart) setApart(q.get('apart') === '1');
+    if(iso.apart){setSpread(+q.get('gap')||1);setStep(+q.get('step')||null)}
+    if(part==='lower'&&(q.has('unit')||iso.unit))setUnit(+q.get('unit')||0);
+    refreshLit(); renderRecord();
+  } else {
+    if (iso.part) endInspect();
+    const selected=q.get('select')||null;
+    select(selected,piecesOf.get(selected)?.find(p=>slug(p.userData.label)===q.get('piece'))||null);
+  }
+  const v = (q.get('view') || '').split(',').map(Number);
+  if (v.length === 6 && v.every(Number.isFinite)) { Object.assign(goal, { az: v[0], el: clamp(v[1], -89.99, 89.99), zoom: clamp(v[2], ZMIN, ZMAX) }); $('cameraView').value=v[1]===89.99?'top':v[1]===0&&v[0]===-90?'front':v[1]===0&&v[0]===0?'side':v[0]===HOME.az&&v[1]===HOME.el?'home':'free'; goal.target.set(v[3], v[4], v[5]); setTo(view, goal); glide = null; touched = true; }
+  linkKey = [iso.part, iso.focus?.userData.label, state.select].join('|');
+  dirty = true;
+}
+addEventListener('popstate', () => applyLink(location.hash));
+function toast(msg){announce(msg);$('notice').hidden=false;$('notice').textContent=msg;setTimeout(()=>$('notice').hidden=true,2200)}
+$('bLink').onclick = async () => { writeLink(); try { await navigator.clipboard.writeText(location.href); toast('Link copied'); } catch { toast('Copy the link in the address bar'); } };
+
+// ---------- Pointer, wheel and keys ----------
+const pointers = new Map();
+let drag = null, hoverAt = null;
+const local = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+canvas.addEventListener('pointerdown', (e) => {
+  stopGlide();setHover(null);canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, local(e));
+  const p = local(e);
+  drag = { x: p.x, y: p.y, x0: p.x, y0: p.y, moved: false, pan: e.button === 2 || e.shiftKey, pinch: pointers.size === 2 ? null : undefined };
+});
+canvas.addEventListener('pointermove', (e) => {
+  const p = local(e);
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, p);
+  if (drag && pointers.size === 2) { // two fingers: pinch to zoom
+    const [a, b] = [...pointers.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (drag.pinch) zoomAt(d / drag.pinch, (a.x + b.x) / 2, (a.y + b.y) / 2);
+    drag.pinch = d; drag.moved = true; return;
+  }
+  if (drag) {
+    const dx = p.x - drag.x, dy = p.y - drag.y;
+    if (Math.hypot(p.x - drag.x0, p.y - drag.y0) > (coarse ? 10 : 6)) drag.moved = true; // a tremor is still a click
+    if (drag.moved) { drag.pan ? panBy(dx, dy) : orbitBy(dx, dy); drag.x = p.x; drag.y = p.y; }
+    return;
+  }
+  hoverAt = p;
+});
+canvas.addEventListener('pointerup', (e) => {
+  pointers.delete(e.pointerId);
+  if (drag && !drag.moved && pointers.size === 0) clickAt(local(e));
+  if (pointers.size === 0) drag = null;
+});
+canvas.addEventListener('pointerleave', () => { hoverAt = null; setHover(null); });
+canvas.addEventListener('dblclick', (e) => { const h = pickAt(...Object.values(local(e))); if (h && !iso.part) inspect(h.mesh.userData.part, null); });
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); const p = local(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
+let previewTimer;function setHover(hit) {
+  const tip = $('tip');
+  const next = hit ? { part: hit.mesh.userData.part, sub: hit.mesh.userData.sub } : null;
+  if (JSON.stringify(next) !== JSON.stringify(state.hover)) { state.hover = next; refreshLit(); }
+  tip.hidden = !hit;
+  clearTimeout(previewTimer);
+  const area=$('preview');
+  if(area){area.replaceChildren();ov.dirty=true;if(next&&!iso.pins.includes(next.sub))previewTimer=setTimeout(()=>{
+   if(!area.isConnected||!iso.part||drag)return;
+   const card=sheetCard(next.sub);card.querySelector('button').remove();area.append(card);ov.dirty=true;
+  },240)}
+  if (hit && hoverAt) { tip.textContent = nameOf(hit); tip.style.left = `${hoverAt.x + 14}px`; tip.style.left=Math.min(hoverAt.x+14,W-tip.offsetWidth-5)+'px';tip.style.top = Math.min(hoverAt.y+14,H-tip.offsetHeight-5)+'px'; }
+}
+function clickAt(p) {
+  const hit = pickAt(p.x, p.y);
+  if (!hit) return; // a miss changes nothing
+  const m = hit.mesh, part = m.userData.part, pc = m.userData.piece;
+  if (!iso.part) { select(part, pc); return; }
+  if (part !== iso.part) return;
+  if (!iso.focus && piecesOf.get(part).length > 1) setFocus(pc); // with every piece shown, a click picks a piece
+  else if(part==='lower'&&!iso.unit&&m.userData.mode==='array'&&hit.inst!=null)setUnit(1+(m.userData.sub==='Cooling tube'?hit.inst:Math.floor(hit.inst/35)));
+  else keep(m.userData.sub);
+}
+const typing = () => /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName) && document.activeElement.type !== 'range';
+addEventListener('keydown', (e) => {
+  if($('dialog').open)return;
+  if (e.key === 'Escape') { e.preventDefault(); back(); return; }
+  if (typing() || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key, done = () => e.preventDefault();
+  if (k === '/') { done(); if(iso.part)endInspect();select(null);$('panel').scrollTop=0;$('search').focus(); }
+  else if(k.toLowerCase()==='p'&&!iso.part&&!$('plasmaSwitch').hidden)$('plasmaSwitch').click();
+  else if (k === 'e' || k === 'E') setExplode(!state.explode);
+  else if (k === '[' || k === ']') setSpread((iso.apart ? iso.apartSpread : state.spread) + (k === ']' ? 0.2 : -0.2));
+  else if ((k === 'i' || k === 'I') && state.select && !iso.part) inspect(state.select, null);
+  else if ((k === 't' || k === 'T') && iso.part) setApart(!iso.apart);
+  else if (k === ',' || k === '.') stepPiece(k === '.' ? 1 : -1);
+  else if ((k === 'g' || k === 'G') && iso.part) setGhost(!iso.context);
+  else if (k === 'Backspace' && iso.history.length) { const h = iso.history.pop(); inspect(h.part, h.focus, { back: true }); done(); }
+  else if (k === '0') $('bHome').click();
+  else if (k === '+' || k === '=') zoomAt(1.25);
+  else if (k === '-') zoomAt(0.8);
+  else if (k.startsWith('Arrow') && (document.activeElement === canvas || document.activeElement === document.body)) {
+    done(); const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+    e.shiftKey ? panBy(d[0] * 30, d[1] * 30) : orbitBy(d[0] * 25, -d[1] * 25);
+  }
+});
+phone.addEventListener('change',()=>{if(!phone.matches)collapsePanel()});
+function collapsePanel(){if($('panel').classList.contains('open'))$('bSheet').click()}
+for(let j=1;j<=38;j++)$('unitNum').append(new Option(String(j),String(j)));
+$('unitNum').onchange=e=>setUnit(+e.target.value);
+$('sectorBack').onclick=()=>setUnit(0);
+$('bFull').onclick=()=>setMode('full');$('bCut').onclick=()=>setMode('cut');
+$('zin').onclick=()=>zoomAt(1.25);$('zout').onclick=()=>zoomAt(.8);
+$('cameraView').onchange=e=>{
+ const [a,b]={home:[HOME.az,HOME.el],top:[-90,89.99],front:[-90,0],side:[0,0]}[e.target.value];
+ goal.az=a;goal.el=b;touched=true;frameParts(pieces,1.08);startGlide(.8)
+};
+$('bExplode').onclick = () => setExplode(!state.explode);
+$('sSpread').oninput = (e) => setSpread(e.target.value);
+$('sApart').oninput = (e) => setSpread(e.target.value);
+$('bHome').onclick = () => (iso.part ? frameIsolated(0.8) : homeView());
+$('theme').onchange = (e) => setTheme(e.target.value);
+$('bPrev').onclick = () => stepPiece(-1);
+$('bNext').onclick = () => stepPiece(1);
+$('bAll').onclick = () => setFocus(null);
+$('bApart').onclick = () => setApart(!iso.apart);
+$('bStepPrev').onclick = () => stepBy(-1);
+$('bStepNext').onclick = () => stepBy(1);
+$('bGhost').onclick = () => setGhost(!iso.context);
+$('bDone').onclick = () => endInspect();
+$('search').oninput = () => renderList();
+$('bSheet').onclick = () => { const open = $('panel').classList.toggle('open');stage.classList.toggle('raised',open);stage.inert=open; $('bSheet').setAttribute('aria-expanded', String(open)); $('bSheet').textContent = open ? 'Show less' : 'Show more'; ov.dirty = true; };
+
+// ---------- Size, draw, animate (only when something changes) ----------
+function resize() {
+  W = Math.max(1, stage.clientWidth); H = Math.max(1, stage.clientHeight); dpr = Math.max(1.5,Math.min(2,devicePixelRatio||1));
+  U.uDpr.value = dpr;
+  if (renderer) {
+    renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
+    rtInk.setSize(W * dpr, H * dpr); rtColor.setSize(W * dpr, H * dpr);
+    post.uniforms.uTexel.value.set(1 / (W * dpr), 1 / (H * dpr));
+  }
+  // The first view waits for room: a hidden or tiny view would frame home far off to one side.
+  if(W>50&&H>50){if(iso.part)frameIsolated();else if(!touched)homeView(true);homed=true}
+  dirty = true; ov.dirty = true;
+}
+function draw() {
+  axes();pickBuffer=null;
+  // The ink pass: normals, lit state and ids of what is solid; a ghost has no outline.
+  for (const m of solids) { const pc = m.userData.piece; m.material = INK; m.visible = shownMesh(m) && pc.visible && !pc.userData.ghost; }
+  renderer.setRenderTarget(rtInk); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
+  // The colour pass: the solid parts in their materials, the context as an x-ray ghost without its fasteners.
+  for (const m of solids) {
+    const pc = m.userData.piece;
+    m.visible = shownMesh(m) && pc.visible && !(pc.userData.ghost && FINE.has(m.userData.tone));
+    m.material = pc.userData.ghost ? GHOST : m.userData.colorMat;
+  }
+  renderer.setRenderTarget(rtColor); renderer.setClearColor(U.uPaper.value, 1); renderer.clear(); renderer.render(scene, camera);
+  renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+}
+let lastT = now();
+function frame() {
+  requestAnimationFrame(frame);
+  const t = now(), dt = Math.min(0.05, t - lastT);
+  lastT = t;
+  if (t - linkAt > 0.3) { linkAt = t; writeLink(); }
+  if (!renderer || W < 2) return;
+  let active = false, moving = false;
+  const k = reduce.matches ? 1 : 1 - Math.exp(-dt * 14);
+  if (glide) {
+    if (t >= glide.at) {
+      const f = glide.from || (glide.from = snapshot(view)), s = ease(clamp((t - glide.at) / glide.dur, 0, 1));
+      view.az = f.az + (goal.az - f.az) * s; view.el = f.el + (goal.el - f.el) * s;
+      view.zoom = Math.exp(Math.log(f.zoom) + (Math.log(goal.zoom) - Math.log(f.zoom)) * s);
+      view.target.lerpVectors(f.target, goal.target, s);
+      if (s >= 1) glide = null;
+    }
+    active = true;
+  } else {
+    const d = Math.abs(goal.az - view.az) + Math.abs(goal.el - view.el) + Math.abs(Math.log(goal.zoom / view.zoom)) * 50 + goal.target.distanceTo(view.target);
+    if (d > 1e-3) {
+      view.az += (goal.az - view.az) * k; view.el += (goal.el - view.el) * k;
+      view.zoom = Math.exp(Math.log(view.zoom) + (Math.log(goal.zoom) - Math.log(view.zoom)) * k);
+      view.target.lerp(goal.target, k); active = true;
+    } else setTo(view, goal);
+  }
+  const follow = (x, to, rate) => (reduce.matches || Math.abs(to - x) < 1e-4 ? to : x + (to - x) * (1 - Math.exp(-dt * rate)));
+  const ep0 = state.ep, sp0 = state.spreadNow, ap0 = iso.apartNow;
+  state.ep = follow(state.ep, state.explode ? 1 : 0, 4.2);
+  state.spreadNow = follow(state.spreadNow, state.spread, 6);
+  iso.apartNow = follow(iso.apartNow, iso.apartSpread, 6);
+  const all = state.ep !== ep0 || state.spreadNow !== sp0 || iso.apartNow !== ap0;
+  for (const pc of pieces) {
+    const u = pc.userData, d0 = u.dp, t0 = u.tp;
+    if (t >= u.dHold) u.dp = follow(u.dp, iso.part === u.part ? 1 : 0, 3.2); else active = true;
+    u.tp = follow(u.tp, takenApart(pc) ? 1 : 0, 4.5);
+    if (all || u.dp !== d0) { pc.position.copy(u.detach).multiplyScalar(ease(u.dp)).addScaledVector(u.apart, ease(state.ep) * state.spreadNow); moving = true; }
+    if (u.tp > 0 || t0 > 0) {
+      pc.traverse((m) => {
+        if (!m.isMesh) return;
+        const s0 = m.userData.sp, s = follow(s0, subOff(pc, m.userData.sub), 4.5);
+        if (s !== s0 || u.tp !== t0 || all) { m.userData.sp = s; m.position.copy(m.userData.ex).multiplyScalar(ease(u.tp) * iso.apartNow * ease(s)); moving = true; }
+      });
+    }
+  }
+  // The overlay hides the moment anything moves and is laid out again once everything has stopped.
+  if (active || moving) { if (ov.shown) hideOverlay(); ov.dirty = true; ov.at = t; }
+  else { if (ov.dirty && t - ov.at > 0.12) layoutOverlay(); describeView(); }
+  if (hoverAt && !drag && !active) { const h = pickAt(hoverAt.x, hoverAt.y); setHover(h); hoverAt = null; }
+  if (!active && !moving && !dirty) return;
+  dirty = false;
+  // Lines inside a part fade as the view zooms out (full from twice the home zoom inward).
+  post.uniforms.uDetail.value = 0.45 + 0.55 * clamp((view.zoom / home.zoom - 1), 0, 1);
+  placeCamera();
+  draw();
+  hasDrawn = true;
+}
+
+// ---------- Start ----------
+setTheme(SHIPPED.includes(themeName()) ? themeName() : SHIPPED[0]);
+renderList(); renderRecord(); renderIsobar();
+if (renderer) { new ResizeObserver(() => resize()).observe(stage); resize(); }
+if (location.hash.length > 1) applyLink(location.hash);
+requestAnimationFrame(frame);
+
+// ---------- The test API: what the check suites drive and read (never what the page itself depends on) ----------
+const toClient = (p) => { const r = canvas.getBoundingClientRect(), q = p.clone().project(camera); return [r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height]; };
+window.__app = {
+  // Still: nothing glides or moves, the overlay is laid out and the address says what is on screen.
+  ready: () => hasDrawn, still: () => !glide && !ov.dirty && location.hash === linkOf(), state, iso, view, goal, home, docs: DOCS, pieces, piecesOf,
+  select, inspect, endInspect, setFocus, stepPiece, setExplode, setSpread, setApart, setStep, stepBy, setGhost, keep, unkeep, back, setTheme, homeView,
+  linkOf, applyLink, boxOfPart, insets, toVerify, shipped: SHIPPED, sheetKey, phone: () => phone.matches,
+  // Where a part (or one piece) is on the page, as client px: [x, y] of its box's centre, for clicks in scenarios.
+  screenPointOf: (part, i = 0) => toClient((iso.part ? boxOfPiece(piecesOf.get(part)[i]) : piecesOf.get(part)[i].userData.restBox).getCenter(new V3())),
+  screenRectOf:projectedRect, setUnit, setMode, setPlasma,
+  // What is drawn under a point of the page: its part, sub-part and piece.
+  pickAt: (x, y) => { const r = canvas.getBoundingClientRect(), h = pickAt(x - r.left, y - r.top, true); return h ? { part: h.mesh.userData.part, sub: h.mesh.userData.sub, piece: h.mesh.userData.piece.userData.label, inst: h.inst } : null; },
+};
+</script>
+</body>
+</html>
+
+

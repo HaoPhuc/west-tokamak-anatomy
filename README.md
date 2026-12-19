@@ -1,0 +1,58 @@
+# WEST Tokamak · Phase 2
+
+An offline study model of WEST at CEA Cadarache, France. Open **index.html** in a WebGL-enabled browser, keeping `vendor/`, `data.js` and `machine.js` beside it. **WEST.html** contains the same viewer in one portable file. No package install, account, network or server is needed to explore. Published source links need internet access.
+
+Reference only. This schematic identifies subsystems. It cannot establish as-built dimensions, tolerances, operating limits, assembly steps or maintenance procedures.
+
+## Explore the lower target
+
+1. Switch off **Plasma** in Cutaway. Select **Lower divertor** in the list or pick a visible sector. Choose **Inspect component**.
+2. Select a sector or use the arrows. **Take apart** separates the cooled target, attachments and support plate. The small arrows beside All show the illustrative sequence.
+3. Choose **Inside a PFU** or click a row in the focused sector. Pick any of the 38 plasma-facing units from the selector. The section opens successive layers along the tube. The tungsten, soft copper and CuCrZr tube stay bonded. Select the twisted insert to read its sheet.
+4. Esc returns one level at a time. Done leaves inspection. Choose **All components** to return to the search list. A retained sheet stays with its component until closed with ×.
+
+## Controls
+
+| Action | Mouse, touch or keyboard |
+| --- | --- |
+| Orbit | Drag, or focus the canvas and press the arrow keys |
+| Pan | Right-drag, Shift-drag or Shift with arrows |
+| Zoom | Wheel, pinch or + and − |
+| Frame | Fit icon or 0 |
+| Find and inspect | / to search, select then I, double-click, or the arrow in the list |
+| Plasma | P in Cutaway |
+| Explode and spread | E and [ or ] |
+| Cycle pieces | Comma and period |
+| Ghost other parts | G |
+| Take apart | T for the lower target or illustrative ports |
+| Follow a connection | Use the link in the record. Backspace returns to the previous inspection |
+| Share | Copy link. Local file links work on machines with the same path. For web links serve the static files together |
+| Phone | Show more opens the record. Show less restores the canvas |
+
+## What the sources establish
+
+The model represents the 2021 full tungsten lower target. [CEA’s installation report](https://irfm.cea.fr/2021/09/west-s-habille-en-monobloc/) gives 456 units with 35 monoblocks each. The 12 sectors and 38 units per sector follow [the WEST research plan](https://irfm.cea.fr/wp-content/uploads/2024/12/WEST_research_plan_v1_2015_02-1.pdf#page=107). Earlier test articles have a different projected total. The sheet distinguishes the qualification dimensions from the tapered drawing.
+
+Open Sources for the complete ledger and omissions. Select a published tag to open the corresponding document. Derived values include their arithmetic. Assumed values describe this drawing. Awaiting owner data denotes a gap. The plasma is a representative boundary, not a discharge simulation. Azimuths increase counterclockwise from the drawing’s +X axis viewed from above. They do not identify survey datums or official sector numbers.
+
+The exterior is opened for study. The central stack, four external copper bands, six port assemblies, interfaces and mounting details are illustrative. Shields, iron return limbs, diagnostics and most plant services are omitted. The sector view uses simple outer surfaces. The single-unit view replaces these with bored solids and a longitudinal cutaway. Colours identify parts.
+
+## Maintain the model
+
+- `data.js` holds the evidence, sources, part records, glossary, connections and sheets.
+- `machine.js` builds the geometry in centimetres, with Z up. Angle and dimensional approximations are identified in the code and records.
+- `index.html` owns the camera, ink and lighting passes, interactions, links and window.__app.
+- `vendor/` contains Three.js r160 and the MIT licence.
+- `node checks/pack.mjs` regenerates the portable copy from the source files.
+
+### Check locally
+
+Use Node 18 or newer and Chrome, Chromium or Edge. Run one suite at a time without editing the files during a run. In PowerShell 7 or a POSIX shell, run the following from the project folder. Use UTF-8 output for the gate JSON.
+
+```sh
+node checks/check-data.mjs data.js --cite-file index.html --release
+node checks/check.mjs . checks/smoke.json out/smoke
+node checks/gate/matrix.mjs --states "home;inspect:A.inspect('lower');apart:A.setApart(true);unit:A.setUnit(19)" --links "#part=lower&piece=sector-at-300&unit=19&sheets=cooling-tube;#part=ports&apart=1&step=2" > out/gate.json
+node checks/check.mjs . out/gate.json out/gate
+node checks/check.mjs . checks/offline.json out/offline
+```

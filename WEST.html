@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WEST Tokamak · Interactive anatomy</title>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-21 -21 42 42' fill='none'%3E%3Crect x='-21' y='-21' width='42' height='42' rx='9' fill='%23121821'/%3E%3Ccircle r='13.8' stroke='%23f0f5ff' stroke-width='9.6' pathLength='18' stroke-dasharray='.65 .35'/%3E%3Ccircle r='5' stroke='%23ff994f' stroke-width='4'/%3E%3C/svg%3E">
 <script>
 // Resolve the shared link or local preference before the first paint.
 const validLook=name=>name==='drawing'?'lab':['lab','greyscale','blueprint','dark'].includes(name)?name:null;
@@ -2841,6 +2841,18 @@ body.hand-mode #gSelected { display: none; }
 </style>
 <style>
 /* WEST record and section controls inside the shared workbench. */
+#strip .brand .coil-mark{filter:none}
+#inspPanel[data-tab=machine] > #inspBody{position:relative;isolation:isolate}
+#inspPanel .winding{
+ display:block;position:absolute;z-index:-1;pointer-events:none;
+ right:3%;top:9px;width:min(42%,154px);height:94px;transform:none;filter:none;
+ fill:none;stroke:var(--art-line, #a4d8ff);stroke-width:6;
+ mask-image:linear-gradient(to left,#000 76%,transparent);
+}
+#inspPanel .winding circle{vector-effect:non-scaling-stroke;stroke-width:1}
+#inspPanel .winding .stack,#inspPanel .winding .bands{stroke:var(--art-accent, #6adaee);stroke-width:10}
+#inspPanel .winding .stack ellipse{opacity:1}
+@media(max-width:960px){#inspPanel .winding{top:3px;height:80px;width:min(38%,136px)}}
 #card .triad {background:#0e1118de;border:1px solid #ffffff24;border-radius:50%;pointer-events:auto}
 #triad [data-view]{cursor:pointer;pointer-events:all}
 #triad text {font:700 12px var(--sans)}
@@ -3066,30 +3078,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   <header class="top" id="strip" data-tab="explore">
     <div class="ts-r1">
       <div class="brand">
-
-          <svg class="coil-mark" viewBox="0 0 42 36" aria-hidden="true" fill="none" stroke="currentColor">
-          <defs>
-          <mask id="cmBehind" maskUnits="userSpaceOnUse" x="-10" y="-10" width="62" height="56">
-          <rect x="-10" y="-10" width="62" height="56" fill="#fff"/>
-          <ellipse cx="21" cy="18" rx="12.4" ry="6.82" stroke="#000" stroke-width="7"/>
-          </mask>
-          </defs>
-          <g transform="rotate(12 21 18)">
-          <g class="cm-coil" stroke-width="2" mask="url(#cmBehind)">
-          <circle r="5.7" transform="matrix(-0.92 -0.21 0 0.84 9.54 15.39)"/>
-          <circle r="5.7" transform="matrix(-0.38 -0.51 0 0.84 16.25 11.7)"/>
-          <circle r="5.7" transform="matrix(0.38 -0.51 0 0.84 25.75 11.7)"/>
-          <circle r="5.7" transform="matrix(0.92 -0.21 0 0.84 32.46 15.39)"/>
+        <svg class="coil-mark" viewBox="-21 -18 42 36" fill="none" aria-hidden="true">
+          <g class="cm-vessel" stroke-linecap="butt">
+            <circle r="13.9" transform="translate(0 -3.4) scale(1 .68)" stroke-width="9.4" pathLength="18" stroke-dasharray=".65 .35" stroke-dashoffset="-.175"/>
+            <path d="M-17.5-2v7M-14 .5V9M-8 3v9M0 4v9M8 3v9M14 .5V9M17.5-2v7" stroke-width="3.1"/>
           </g>
-          <ellipse class="cm-vessel" cx="21" cy="18" rx="12.4" ry="6.82" stroke-width="5.6"/>
-          <g class="cm-coil" stroke-width="2">
-          <circle r="5.7" transform="matrix(0.92 0.21 0 0.84 32.46 20.61)"/>
-          <circle r="5.7" transform="matrix(0.38 0.51 0 0.84 25.75 24.3)"/>
-          <circle r="5.7" transform="matrix(-0.38 0.51 0 0.84 16.25 24.3)"/>
-          <circle r="5.7" transform="matrix(-0.92 0.21 0 0.84 9.54 20.61)"/>
+          <g class="cm-coil" stroke-width="2.4">
+            <ellipse cy="-5.5" rx="4.3" ry="1.9"/>
+            <path d="M-4.3-5.5v4q4.3 3.5 8.6 0v-4M-18.5 3.5c4 14 33 14 37 0M-18.5-3c4 14 33 14 37 0"/>
           </g>
-          </g>
-          </svg>
+        </svg>
         <h1>WEST<span class="sr-only"> Phase 2 · Anatomy of a superconducting tokamak</span></h1>
       </div>
       <nav class="ts-tabs" aria-label="Study workspace">
@@ -4711,18 +4709,34 @@ function renderList(){
  }
  if(!list.children.length)list.append(el('li','', 'No matching components.'));
 }
+// Oblique line drawing of the assembled WEST magnet set. Project the same
+// circular cases and horizontal bands as machine.js, with the rear half faded.
+function magnetDrawing({tf, vessel, pf}) {
+ const elevation = 19 * DEG, tilt = Math.sin(elevation), rise = Math.cos(elevation);
+ const rear = [], front = [];
+ for (let i=0; i<tf.n; i++) {
+   const a = (i+.5)*2*Math.PI/tf.n + 6*DEG, x = Math.cos(a), y = Math.sin(a)*tilt;
+   const matrix = [x,y,0,rise,vessel.R*x,vessel.R*y].map(n=>n.toFixed(3)).join(' ');
+   (y<0 ? rear : front).push(`<g transform="matrix(${matrix})"><circle r="${tf.ro}"/><circle r="${tf.ri}"/></g>`);
+ }
+ const bands = side => pf.map(([r,z]) => {
+   const y = -z*rise;
+   return `<path d="M${-r} ${y}a${r} ${r*tilt} 0 0 ${side} ${2*r} 0"/>`;
+ }).join('');
+ return `<g opacity=".42">${bands(1)}${rear.join('')}</g>
+   <g class="stack"><path d="M-50 -184V-8q50 32 100 0V-184"/>
+     <ellipse cy="-184" rx="50" ry="17"/>
+     <path d="M-50 -140q50 32 100 0M-50 -96q50 32 100 0M-50 -52q50 32 100 0"/>
+   </g>
+   ${front.join('')}<g class="bands">${bands(0)}</g>`;
+}
+const westMagnets = magnetDrawing(window.MachineGeometry.D);
 function overview(){
  const box=$('inspBody');
- box.innerHTML='<h2 tabindex="-1">WEST <span class="model-name">Phase 2</span></h2><p class="machine-sub">Superconducting tokamak<span class="maker">CEA · Cadarache, France</span></p><details class="overview-info"><summary>About the machine</summary><p class="machine-intro">WEST uses the superconducting magnets of Tore Supra to study how tungsten components withstand long plasma discharges. The lower divertor carries heat away in water-cooled tubes. </p></details><a class="viewport-link" href="#part=lower&unit=19">Divertor example</a><svg class="winding" viewBox="-105 -62 210 124" aria-hidden="true"></svg>';
+ box.innerHTML='<h2 tabindex="-1">WEST <span class="model-name">Phase 2</span></h2><p class="machine-sub">Superconducting tokamak<span class="maker">CEA · Cadarache, France</span></p><details class="overview-info"><summary>About the machine</summary><p class="machine-intro">WEST uses the superconducting magnets of Tore Supra to study how tungsten components withstand long plasma discharges. The lower divertor carries heat away in water-cooled tubes. </p></details><a class="viewport-link" href="#part=lower&unit=19">Divertor example</a><svg class="winding" viewBox="-425 -288 850 576" aria-hidden="true"></svg>';
  box.querySelector('.machine-intro').append(chip('S7'),chip('S2'));
  box.querySelector('a.viewport-link').onclick=e=>{e.preventDefault();inspect('lower');setUnit(19);collapsePanel()};
- let art='<ellipse class="guide" rx="101" ry="48"/><path class="guide" d="M-105 0H105M0 -62V62"/>';
- for(let a=0;a<360;a+=20){
-  const c=Math.cos(a*DEG),s=Math.sin(a*DEG),r=70+15*c;
-  art+='<ellipse rx="'+r+'" ry="'+r*.45+'" cy="'+15*s+'"/>';
-  for(const d of [-.03,0,.03])art+='<circle class="coil" r="23" transform="matrix('+[c,.45*s,0,.89,70*(c-d*s),31.5*(s+d*c)].join(' ')+')"/>';
- }
- box.querySelector('.winding').innerHTML=art;
+ box.querySelector('.winding').innerHTML=westMagnets;
 }
 function showPane(tab){
  ov.dirty=true;hideOverlay();

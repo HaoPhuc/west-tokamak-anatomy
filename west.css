@@ -1,4 +1,16 @@
 /* WEST record and section controls inside the shared workbench. */
+#strip .brand .coil-mark{filter:none}
+#inspPanel[data-tab=machine] > #inspBody{position:relative;isolation:isolate}
+#inspPanel .winding{
+ display:block;position:absolute;z-index:-1;pointer-events:none;
+ right:3%;top:9px;width:min(42%,154px);height:94px;transform:none;filter:none;
+ fill:none;stroke:var(--art-line, #a4d8ff);stroke-width:6;
+ mask-image:linear-gradient(to left,#000 76%,transparent);
+}
+#inspPanel .winding circle{vector-effect:non-scaling-stroke;stroke-width:1}
+#inspPanel .winding .stack,#inspPanel .winding .bands{stroke:var(--art-accent, #6adaee);stroke-width:10}
+#inspPanel .winding .stack ellipse{opacity:1}
+@media(max-width:960px){#inspPanel .winding{top:3px;height:80px;width:min(38%,136px)}}
 #card .triad {background:#0e1118de;border:1px solid #ffffff24;border-radius:50%;pointer-events:auto}
 #triad [data-view]{cursor:pointer;pointer-events:all}
 #triad text {font:700 12px var(--sans)}

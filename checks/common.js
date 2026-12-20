@@ -25,7 +25,7 @@ const meets = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom
 const fmt = (r) => `[${[r.left, r.top, r.right, r.bottom].map((v) => Math.round(v)).join(', ')}]`;
 // Nothing on the page covers a rectangle of the drawing: bars, the panel (a phone's bottom sheet), the banner.
 function covers(r) {
-  return [...document.querySelectorAll('header.top, #banner, #isobar, #panel')]
+  return [...document.querySelectorAll('header.top, #banner, #isobar, #inspPanel')]
     .filter((e) => e.offsetParent || getComputedStyle(e).position === 'fixed').filter((e) => meets(e.getBoundingClientRect(), r))
     .map((e) => e.id || e.tagName.toLowerCase());
 }

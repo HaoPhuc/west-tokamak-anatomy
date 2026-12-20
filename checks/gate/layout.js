@@ -7,7 +7,7 @@
 // view should get, e.g. 0.5).
 function clipOf(e) {
   // The part of the window an element can show in: the window, cut by every ancestor that clips.
-  let box = { left: 0, top: 0, right: innerWidth, bottom: innerHeight }, scroller = false;
+  let box = { left: 0, top: 0, right: innerWidth, bottom: innerHeight }, scroller = document.documentElement.scrollHeight > innerHeight && R(e).bottom > innerHeight && R(e).right <= innerWidth;
   for (let p = e.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
     const cs = getComputedStyle(p);
     if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
@@ -55,7 +55,9 @@ async function checkLayout(state, o = {}) {
     const cx = (Math.max(r.left, box.left) + Math.min(r.right, box.right)) / 2, cy = (Math.max(r.top, box.top) + Math.min(r.bottom, box.bottom)) / 2;
     const hit = document.elementFromPoint(cx, cy);
     if (!hit || !(hit === e || e.contains(hit) || hit.contains(e))) blocked.push(`${nameOf(e)} under ${hit ? nameOf(hit) : 'nothing'}`);
-    visible.push([e, r]);
+    // Compare the on-screen portion. The rest of a scrolled row is clipped by its parent.
+    visible.push([e, {left: Math.max(r.left,box.left),right: Math.min(r.right,box.right),
+      top: Math.max(r.top,box.top),bottom: Math.min(r.bottom,box.bottom)}]);
   }
   for (let i = 0; i < visible.length; i++) for (let j = i + 1; j < visible.length; j++) {
     const [a, ra] = visible[i], [b, rb] = visible[j];

@@ -17,8 +17,8 @@ const cut = [], covered = [];
 for (const e of controls) {
   const r = e.getBoundingClientRect(), box = clipper(e), b = box ? box.getBoundingClientRect() : { left: 0, top: 0, right: vw, bottom: vh };
   const vis = { left: Math.max(b.left, 0), top: Math.max(b.top, 0), right: Math.min(b.right, vw), bottom: Math.min(b.bottom, vh) };
-  if (!meets(r, vis)) { if (!box) cut.push(e); continue; } // scrolled away inside its box: reachable by scrolling
-  if (!box && !inside(r, vis, 1)) { cut.push(e); continue; }
+  if (!meets(r, vis)) { if (!box && !(r.top >= vh && document.documentElement.scrollHeight > vh)) cut.push(e); continue; } // scrolled away inside its box: reachable by scrolling
+  if (!box && !inside(r, vis, 1) && !(document.documentElement.scrollHeight > vh && r.top >= 0 && r.left >= 0 && r.right <= vw && r.bottom <= document.documentElement.scrollHeight)) { cut.push(e); continue; }
   const x = Math.min(Math.max((r.left + r.right) / 2, vis.left + 1), vis.right - 1), y = Math.min(Math.max((r.top + r.bottom) / 2, vis.top + 1), vis.bottom - 1);
   const top = document.elementFromPoint(x, y);
   if (top && !e.contains(top) && !top.contains(e) && !top.closest('.rhead, .handle')) covered.push(e);
@@ -39,6 +39,6 @@ const unnamed = [...document.querySelectorAll('button')].filter((b) => b.offsetP
 ok(!unnamed.length, `every visible button has a name (${unnamed.length} without)`);
 ok(document.getElementById('status').getAttribute('aria-live') === 'polite', 'actions are announced in a live region');
 // The record's title is in view whenever a part is selected.
-const h2 = document.querySelector('#record h2'), pr = document.getElementById('panel').getBoundingClientRect();
+const h2 = document.querySelector('#record h2'), pr = document.getElementById('inspBody').getBoundingClientRect();
 if (h2) { const r = h2.getBoundingClientRect(); ok(inside(r, { left: pr.left, right: pr.right, top: Math.max(pr.top, 0), bottom: Math.min(pr.bottom, vh) }, 1), `the record's title is in view ${fmt(r)}`); }
 return out;

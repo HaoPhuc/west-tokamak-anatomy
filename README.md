@@ -1,12 +1,14 @@
 # WEST Tokamak · Phase 2
 
-An offline study model of WEST at CEA Cadarache, France. Open **index.html** in a WebGL-enabled browser, keeping `vendor/`, `data.js` and `machine.js` beside it. **WEST.html** contains the same viewer in one portable file. No package install, account, network or server is needed to explore. Published source links need internet access.
+An offline study model of WEST at CEA Cadarache, France. Open **index.html** in a WebGL-enabled browser, keeping the CSS files, `vendor/`, `data.js` and `machine.js` beside it. **WEST.html** contains the same viewer in one portable file. No package install, account, network or server is needed to explore. Published source links need internet access. Optional hand input loads MediaPipe on demand and uses your camera locally. Voice uses the browser speech service, which may send audio off-device. Both require explicit activation. Typed commands work offline.
+
+The workspace follows MinimaK SPM1 in its Colour theme. Start with the assembled machine. **Cutaway** opens the front. **Run guide** follows the heat path. **Divertor example** jumps directly to a plasma-facing unit. **Install** contains only illustrative reference views of the lower target and ports. **Documentation** downloads the tagged study reference as HTML.
 
 Reference only. This schematic identifies subsystems. It cannot establish as-built dimensions, tolerances, operating limits, assembly steps or maintenance procedures.
 
 ## Explore the lower target
 
-1. Switch off **Plasma** in Cutaway. Select **Lower divertor** in the list or pick a visible sector. Choose **Inspect component**.
+1. Choose **Cutaway** and switch off **Plasma**. Select **Lower divertor** in the list or pick a visible sector. Choose **Inspect component**.
 2. Select a sector or use the arrows. **Take apart** separates the cooled target, attachments and support plate. The small arrows beside All show the illustrative sequence.
 3. Choose **Inside a PFU** or click a row in the focused sector. Pick any of the 38 plasma-facing units from the selector. The section opens successive layers along the tube. The tungsten, soft copper and CuCrZr tube stay bonded. Select the twisted insert to read its sheet.
 4. Esc returns one level at a time. Done leaves inspection. Choose **All components** to return to the search list. A retained sheet stays with its component until closed with ×.
@@ -18,7 +20,7 @@ Reference only. This schematic identifies subsystems. It cannot establish as-bui
 | Orbit | Drag, or focus the canvas and press the arrow keys |
 | Pan | Right-drag, Shift-drag or Shift with arrows |
 | Zoom | Wheel, pinch or + and − |
-| Frame | Fit icon or 0 |
+| Frame | Home icon or 0 |
 | Find and inspect | / to search, select then I, double-click, or the arrow in the list |
 | Plasma | P in Cutaway |
 | Explode and spread | E and [ or ] |
@@ -27,7 +29,7 @@ Reference only. This schematic identifies subsystems. It cannot establish as-bui
 | Take apart | T for the lower target or illustrative ports |
 | Follow a connection | Use the link in the record. Backspace returns to the previous inspection |
 | Share | Copy link. Local file links work on machines with the same path. For web links serve the static files together |
-| Phone | Show more opens the record. Show less restores the canvas |
+| Phone | Scroll down for the record. Diagram returns to the same view |
 
 ## What the sources establish
 
@@ -42,6 +44,7 @@ The exterior is opened for study. The central stack, four external copper bands,
 - `data.js` holds the evidence, sources, part records, glossary, connections and sheets.
 - `machine.js` builds the geometry in centimetres, with Z up. Angle and dimensional approximations are identified in the code and records.
 - `index.html` owns the camera, ink and lighting passes, interactions, links and window.__app.
+- `workspace.css` supplies the MinimaK layout. `west.css` adapts its inspector and technical sheets. `fonts.css` embeds Archivo and Red Hat Mono with their OFL licences.
 - `vendor/` contains Three.js r160 and the MIT licence.
 - `node checks/pack.mjs` regenerates the portable copy from the source files.
 

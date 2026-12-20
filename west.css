@@ -1,0 +1,133 @@
+/* WEST record and section controls inside the shared workbench. */
+#card .triad {background:#0e1118de;border:1px solid #ffffff24;border-radius:50%;pointer-events:auto}
+#triad [data-view]{cursor:pointer;pointer-events:all}
+#triad text {font:700 12px var(--sans)}
+#card #fallback:not([hidden]){display:block}
+#card #fallback[hidden],#card [hidden],#inspPanel [hidden]{display:none!important}
+#overlay{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10;stroke:var(--hi);fill:var(--hi)}
+#tip,#notice{position:absolute;pointer-events:none;background:#10141bed;border:1px solid var(--edge);color:var(--ink);border-radius:8px;padding:7px 10px;z-index:6;font-size:13px}
+#notice{bottom:15%;left:50%;transform:translateX(-50%)}
+#plasmaSwitch{padding:0 10px;border:0;border-radius:7px;background:none;color:var(--muted)}
+#plasmaSwitch[aria-checked=true]{color:#ffafd2;background:#ff92bf16}
+#card.inspecting #toolbar{display:flex;flex-direction:column;align-items:stretch;inset:16px 16px auto;gap:0;padding:7px 9px;background:#0d1015f5;border:1px solid #ffffff20;pointer-events:auto}
+#card.inspecting #tsRow{display:none}
+#card.inspecting .viewbar{position:absolute;top:6px;right:9px;left:auto;bottom:auto;margin:0;transform:none;display:flex}
+#card.inspecting .viewbar .lbl{display:none}
+#card.inspecting .triad{top:var(--bar-height,120px)}
+#card.inspecting #isobar {display:block;position:static;pointer-events:auto;font:500 13px/1.35 var(--sans);color:var(--ink)}
+#isobar .isorow,#isobar .grp,#isobar label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#isobar .isorow{min-height:36px}
+#isobar .grp{gap:0;border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+#isobar .grp button{background:transparent;border:0}
+#isobar .grp label{padding-right:7px}
+#isobar input{width:80px;accent-color:var(--hi)}
+#isoName{margin:0 8px 0 4px;font-size:14px}
+#isobar .divider{height:1px;flex-basis:100%;background:var(--edge)}
+#stepCap{margin:6px 0 0;color:var(--muted)}
+#isobar button,#unitNum,#dialog button,#inspBody button:not(.term),#bLegend{background:#ffffff0b;border:1px solid var(--edge);color:var(--ink);font:500 13px/1.25 var(--sans);border-radius:7px;padding:7px 11px;cursor:pointer}
+#unitNum{background:#1b222c}
+#isobar button[aria-pressed=true],#record .made[aria-pressed=true]{color:var(--hi-text);background:#1c2330}
+#isobar button[aria-pressed=true]::before{content:'✓ '}
+#isobar #bDone,#dialog .primary,#inspBody .primary{background:var(--hi);color:#15110c;border:0;font-weight:600}
+#isobar #bDone{margin-left:auto;padding-inline:16px}
+#isobar button:hover,#inspBody button:not(.term):hover,#dialog button:hover{border-color:var(--hi);filter:brightness(1.2)}
+#inspBody .rhead>button:first-child{background:none;color:var(--hi-text);border:0;padding-left:0}
+#inspBody .part-tile{display:flex;align-items:center;gap:12px;background:linear-gradient(110deg,#191f29,#11151d);border:1px solid var(--edge);border-radius:12px;padding:12px;margin:6px 0 14px}
+#record .part-tile h2{margin:0;outline:none}
+#record .thumb{flex:none}
+#record .part-no{font-size:12px;color:var(--muted);margin-bottom:4px}
+#record .part-no b{color:var(--hi-text)}
+#record .made{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:5px;text-align:left}
+#record .num{font-variant-numeric:tabular-nums}
+#record .made .num{color:var(--muted)}
+#record .primary,#dialog .primary{margin:0 6px 10px 0}
+#record .sourceNote{font:400 13px/1.45 var(--sans);color:var(--muted)}
+#record .sheet{background:#191f29;border:1px solid var(--edge);border-radius:10px;padding:10px;margin-bottom:12px}
+#record .sheet.hot{border-color:var(--hi)}
+#record .sheet header,dialog header{display:flex;align-items:center;justify-content:space-between;font-weight:650}
+#record table,#dialog table{width:100%;font-size:13px;border-collapse:collapse;line-height:1.45}
+:is(#record,#dialog) td{padding:8px 0;border-bottom:1px solid var(--edge);vertical-align:top}
+:is(#record,#dialog) td:first-child{width:43%;padding-right:10px;color:var(--muted)}
+#record .chip,#dialog .chip{display:inline-block;background:var(--chip);padding:2px 5px;color:var(--muted);font:450 12px/1.4 var(--sans);margin:2px 3px;border-radius:4px}
+#record .chip.src,#dialog a,#record .chip.awaiting,#kfRefs a{color:var(--hi-text)}
+#kfRefs a{font-size:12px;text-decoration:none;margin-left:4px}
+#tree .muted-row .thumb,#tree .muted-row .nm{opacity:.42}
+#tree .caret{cursor:pointer}
+#looks{padding:14px;width:210px}
+#looks p{color:var(--muted);line-height:1.45}
+#dialog{width:min(580px,94vw);max-height:84dvh;overflow:auto;background:#11161e;border:1px solid #373e49;color:var(--ink);padding:0 23px 20px;font:400 14px/1.5 var(--sans);border-radius:14px}
+#dialog::backdrop{background:#06090ec4}
+#dialog header{position:sticky;top:0;background:#11161e;border-bottom:1px solid var(--edge);margin-bottom:18px;z-index:1}
+#modalTitle{font-size:20px;margin-block:15px}
+#dialog label{display:flex;align-items:center;gap:12px;padding:10px}
+#dialog input{accent-color:var(--hi)}
+#dialog h3{margin:18px 0 6px}
+#dialog p{margin:0 0 15px}
+.large{--ui-scale:1.15}
+#card .phoneSpread,#record .phoneSpread{display:none}
+@container (max-width:740px){
+ #card.inspecting .viewbar{display:none}
+}
+@media (max-width:1100px){
+ #card.inspecting #toolbar{inset:8px 8px auto}
+ #card.inspecting .viewbar{display:none}
+}
+@media (pointer:coarse){
+ #card button,#card select,#card input,#inspPanel :is(button,input,select,a),#dialog :is(button,a),#inspPanel .caret{min-height:44px}
+ #inspPanel .caret,#inspPanel a{align-items:center;display:inline-flex}
+ #isobar .isorow{gap:3px}
+ #isobar button{padding:4px 8px}
+}
+@media(max-width:660px){
+ #isoName{display:none}
+ #isobar .divider{display:none}
+ #card.inspecting .triad{display:none}
+ #isobar #apartWrap{display:none}
+ #record .phoneSpread{display:flex;gap:8px}
+ #card.inspecting #toolbar{padding:4px}
+ #stepCap{font-size:12px;max-height:52px;overflow:auto}
+ #record .sheet{scroll-margin:10px}
+}
+
+
+[data-theme=lab] :is(#tree .ti,.rec-head) .thumb::before{background-size:contain;background-position:center;background-repeat:no-repeat}
+#inspPanel details:not([open]) .machine-intro{display:none!important}
+#inspPanel #tree .tg-head .caret,#inspPanel #toDiagram,#inspPanel #kfRefs .ref,#inspPanel #tree .group-count,#inspPanel #tree .ti .n,#inspPanel #tree .ti .facts,#inspPanel #tree .ti .cnt,#inspPanel #partTotal{font-size:12px!important}
+#dialog input[type=search]{border:1px solid var(--edge);background:#0b0d12;border-radius:7px;padding:8px;max-width:100%;margin-right:8px;color:var(--ink)}
+#card.inspecting #viewbar button .lbl{display:none!important}
+#card.inspecting #viewMenu{top:100%;bottom:auto}
+#inspPanel .machine-intro .chip{margin-right:6px;color:var(--hi-text)}
+#inspPanel #inspBody .sheet .chip{font-size:12px}
+#inspPanel .insp-foot{z-index:2}
+@media(min-width:961px){#inspPanel #inspBody:not(:has(.overview-info)){flex:1;min-height:0;overflow-y:auto}}
+@media(max-width:960px){#inspPanel #inspBody:not(:has(.overview-info)){overflow:visible}}
+
+#record.no-sheets :is(.sheet,#preview){display:none}
+#record .facts-row{display:flex;flex-wrap:wrap;gap:12px;padding:14px 0;margin:13px 0;border-block:1px solid var(--edge)}
+#record .facts-row div{flex:1;min-width:88px}
+#record .facts-row strong{font:600 16px/1.3 var(--sans);color:var(--hi-text)}
+#record .facts-row span{display:block;color:var(--muted);font:400 12px/1.35 var(--sans);margin-top:4px}
+#card #plasmaSwitch{min-height:32px}
+#inspPanel .insp-foot{border-top:1px solid var(--edge)}
+#inspPanel #record .made{min-height:37px}
+@media(pointer:coarse){
+ .workbench .top .ts-tabs > :is(button,a),#card #plasmaSwitch,#inspPanel #record .made{min-height:44px!important}
+}
+@media(max-width:660px){
+ #card #isobar .isorow{gap:4px}
+ #card #isobar button{font-size:12px;padding:4px 7px}
+ #card #isobar .isorow>button:has(+ #bDone){display:none}
+}
+
+
+@media (max-width:350px){
+ .workbench .top .brand h1{font-size:17px}
+ .workbench .top .brand .coil-mark{width:26px}
+ .workbench .top .brand{gap:4px}
+ #card #isobar .isorow{justify-content:center}
+ #card #isobar #bDone{margin-left:0}
+ #card #unitNav{flex-basis:100%;justify-content:center}
+}
+#inspPanel .part-no{line-height:1.35}
+#card #toolbar #plasmaSwitch{cursor:pointer}
+#dialog button:disabled{opacity:.55;cursor:default}

@@ -2848,6 +2848,8 @@ body.hand-mode #gSelected { display: none; }
 #card #fallback[hidden],#card [hidden],#inspPanel [hidden]{display:none!important}
 #overlay{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10;stroke:var(--hi);fill:var(--hi)}
 #tip,#notice{position:absolute;pointer-events:none;background:#10141bed;border:1px solid var(--edge);color:var(--ink);border-radius:8px;padding:7px 10px;z-index:6;font-size:13px}
+#card #tip{transform:none;zoom:1;max-width:calc(100% - 12px);white-space:normal;width:max-content;line-height:1.35;box-shadow:0 3px 14px #0004}
+#pickRing{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #060e1eaa,inset 0 0 0 1px #060e1eaa,0 0 8px var(--hi-text)}
 #notice{bottom:15%;left:50%;transform:translateX(-50%)}
 #plasmaSwitch{padding:0 10px;border:0;border-radius:7px;background:none;color:var(--muted)}
 #plasmaSwitch[aria-checked=true]{color:#ffafd2;background:#ff92bf16}
@@ -3193,6 +3195,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         </div>
         <p id="stepCap" class="cap" hidden></p>
       </div>
+      <div id="pickRing" aria-hidden="true" hidden></div>
       <div id="tip" class="tip" hidden></div>
       <p id="viewDesc" class="sr-only"></p>
 </figure>
@@ -3925,7 +3928,7 @@ void main() {
     c = mix(c, uPaper, uFocus * (1.0 - step(0.4, uLit)));      // while something is selected, the rest steps back
     if (uLit > 0.2) {                                          // the highlight: a thin layer of coloured glass
       float kept = step(0.4, uLit);
-      c = mix(c, uLitC, mix(0.28, 0.45, kept));
+      c = mix(c, uLitC, mix(0.46, 0.58, kept));
       c += mix(uLitC, vec3(1.0), 0.4) * 0.25 * pow(1.0 - abs(n.z), 2.0);
     }
     gl_FragColor = vec4(c, 1.0);
@@ -4055,7 +4058,14 @@ const post = new THREE.ShaderMaterial({
     uniform float uLook, uRange, uDetail, uDpr, uDepthT;
     uniform vec3 uInk, uLitC;
     varying vec2 vUv;
-    vec4 inkAt(vec2 uv) {vec4 v=texture2D(tInk,uv);v.b=floor(v.b*255./16.+.01)/20.;return v;}
+    vec4 inkAt(vec2 uv) {
+      vec4 v=texture2D(tInk,uv);
+      float b=floor(v.b*255.+.5);
+      // Reconstruct the full mesh ID before decoding the highlight strength.
+      v.a=mod(b,16.)*256.+floor(v.a*255.+.5);
+      v.b=floor(b/16.)/20.;
+      return v;
+    }
     float dep(vec2 uv) { return texture2D(tDepth, uv).x * uRange; } // orthographic: depth is linear, in cm
     vec3 nrm(vec4 t) { vec2 xy = t.xy * 2.0 - 1.0; return vec3(xy, sqrt(max(0.0, 1.0 - dot(xy, xy)))); }
     const vec3 uStageBot=vec3(.035,.043,.059),uStageTop=vec3(.071,.086,.114);const vec4 uGridC=vec4(.71,.77,.85,.045);
@@ -4148,7 +4158,7 @@ void main() {
         vec4 t = inkAt(vUv + o);
         lap += dep(vUv + o);
         if (c0.a > 0.0 && t.a > 0.0) ne = max(ne, 1.0 - dot(n0, nrm(t)));
-        ide = max(ide, step(0.002, abs(t.a - c0.a)));
+        ide = max(ide, step(0.5, abs(t.a - c0.a)));
       }
       lap = abs(lap);
       // Where depth jumps (an outline), the normal turns (a crease) or the mesh changes. Lines inside a part fade as
@@ -4157,7 +4167,7 @@ void main() {
       float outline = max(eD, ide * 0.95) * smoothstep(1.5, 4.0, lap);
       float e = mix(outline, max(max(eD, eN), ide * 0.95), c0.b > 0.4 ? 1.0 : uDetail);
       vec4 paint=texture2D(tColor,vUv);
-      bool empty=c0.a==0. && d0>uRange-.1;
+      bool empty=d0>uRange-.1;
       vec3 c=paint.rgb;
       if(uLook==3.){
         // Compress overlapping glass and add a narrow luminous fringe to the nearest edges.
@@ -4375,32 +4385,39 @@ function refreshLit() {
         else if (iso.pins.includes(sub)) lit = 0.45;
         else if (h && h.part === part && h.sub === sub) lit = 0.3;
       }
-    } else if (state.select === part) lit = 0.45;
-    else if (h && h.part === part) lit = 0.3;
+    } else if (state.select === part && (!state.selPiece || state.selPiece === pc)) lit = 0.45;
+    else if (h && h.part === part && (!h.piece || h.piece === pc.userData.label)) lit = 0.3;
     m.userData.lit = lit;
   }
   U.uFocus.value = solids.some((m) => m.userData.lit > 0.4) ? (iso.part ? 0.25 : 0.45) : 0;
   dirty = true; ov.dirty = true;
 }
 
-// ---------- Picking, forgiving a near miss: the smallest part within 12 px (24 px on touch) ----------
+// ---------- Picking: sample the frontmost mesh, then search nearby for thin features ----------
 const ray = new THREE.Raycaster();
 let pickBuffer=null;
-function pixel(x,y){
- if(x<0||y<0||x>=W||y>=H||!renderer)return null;
+function pixel(x,y,r=canvas.getBoundingClientRect()){
+ if(x<0||y<0||x>=r.width||y>=r.height||!renderer||!hasDrawn)return null;
  if(!pickBuffer){
    pickBuffer=new Uint8Array(rtInk.width*rtInk.height*4);
    renderer.readRenderTargetPixels(rtInk,0,0,rtInk.width,rtInk.height,pickBuffer);
  }
- const n=4*((rtInk.height-1-Math.floor(y*dpr))*rtInk.width+Math.floor(x*dpr));
+ // Pointer coordinates are CSS pixels. The render target has integer dimensions
+ // even when a panel, the browser zoom or the device scale is fractional.
+ const px=Math.floor(x*rtInk.width/r.width), py=Math.floor(y*rtInk.height/r.height);
+ const n=4*((rtInk.height-1-py)*rtInk.width+px);
  return solids[pickBuffer[n+3]+256*(pickBuffer[n+2]&15)-1]||null;
 }
-function pickAt(x,y,exact=false){
- let mesh=pixel(x,y);
- if(!mesh&&!exact)for(let f=3;!mesh&&f<=(coarse?24:12);f+=3)for(let i=0;i<12&&!mesh;i++)mesh=pixel(x+Math.cos(i*.524)*f,y+Math.sin(i*.524)*f);
+function pickAt(x,y,exact=false,r=canvas.getBoundingClientRect()){
+ let mesh=pixel(x,y,r);
+ if(!mesh&&!exact)for(let f=3;!mesh&&f<=(coarse?24:12);f+=3)for(let i=0;i<12&&!mesh;i++){
+   const sx=x+Math.cos(i*Math.PI/6)*f, sy=y+Math.sin(i*Math.PI/6)*f;
+   mesh=pixel(sx,sy,r);
+   if(mesh){x=sx;y=sy}
+ }
  if(!mesh)return null;
  if(!exact&&mesh.isInstancedMesh){
-   ray.setFromCamera(new THREE.Vector2(x/W*2-1,1-y/H*2),camera);
+   ray.setFromCamera(new THREE.Vector2(x/r.width*2-1,1-y/r.height*2),camera);
    return {mesh,inst:ray.intersectObject(mesh,false)[0]?.instanceId};
  }
  return {mesh,inst:null};
@@ -4767,6 +4784,11 @@ function initWorkspace(){
  };
  $('bDone').before(Object.assign(el('button','','Copy link'),{onclick:()=>$('bLinkHere').click()}));
  new ResizeObserver(()=>$('card').style.setProperty('--bar-height',($('toolbar').offsetHeight+26)+'px')).observe($('toolbar'));
+ const tools = $('rowExplore');
+ new ResizeObserver(() => {
+   const bottom = tools.getBoundingClientRect().bottom - $('card').getBoundingClientRect().top;
+   $('gSelected').style.setProperty('--tools-bottom', (bottom + 8) + 'px');
+ }).observe(tools);
  $('plasmaSwitch').hidden=!state.cut;
  makeThumbnails();
  $('partTotal').textContent=DOCS.PARTS.length;
@@ -5070,8 +5092,8 @@ function hideOverlay() { $('leader').setAttribute('visibility', 'hidden'); $('le
 function subPoint(sub,toX,toY){
   const r=canvas.getBoundingClientRect(),ins=insets();
   for(let x=W-3;x>1;x-=2)for(let y=ins.t+1;y<H-ins.b;y+=2){
-    const m=pixel(x,y);
-    if(m?.userData.sub===sub&&m.userData.part===iso.part&&pixel(x-1,y)===m&&pixel(x,y+1)===m)return{x:r.left+x,y:r.top+y};
+    const m=pixel(x,y,r);
+    if(m?.userData.sub===sub&&m.userData.part===iso.part&&pixel(x-1,y,r)===m&&pixel(x,y+1,r)===m)return{x:r.left+x,y:r.top+y};
   }
   return null;
 }
@@ -5164,7 +5186,7 @@ const local = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.c
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('pointerdown', (e) => {
   if(rotating)$('bRotate').click();
-  stopGlide();setHover(null);canvas.setPointerCapture(e.pointerId);
+  stopGlide();hoverAt=null;setHover(null);canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, local(e));
   const p = local(e);
   drag = { x: p.x, y: p.y, x0: p.x, y0: p.y, moved: false, pan: panMode || e.button === 2 || e.shiftKey, pinch: pointers.size === 2 ? null : undefined };
@@ -5183,7 +5205,7 @@ canvas.addEventListener('pointermove', (e) => {
     if (drag.moved) { drag.pan ? panBy(dx, dy) : orbitBy(dx, dy); drag.x = p.x; drag.y = p.y; }
     return;
   }
-  hoverAt = p;
+  if(e.pointerType!=='touch')hoverAt = p;
 });
 canvas.addEventListener('pointerup', (e) => {
   pointers.delete(e.pointerId);
@@ -5191,20 +5213,39 @@ canvas.addEventListener('pointerup', (e) => {
   if (pointers.size === 0) drag = null;
 });
 canvas.addEventListener('pointerleave', () => { hoverAt = null; setHover(null); });
+canvas.addEventListener('pointercancel', e => {
+  pointers.delete(e.pointerId);
+  if(!pointers.size)drag=null;
+  hoverAt=null;setHover(null);
+});
 canvas.addEventListener('dblclick', (e) => { const h = pickAt(...Object.values(local(e))); if (h && !iso.part) inspect(h.mesh.userData.part, null);else if(!h)$('bHome').click(); });
-canvas.addEventListener('wheel', (e) => { e.preventDefault(); const p = local(e); zoomAt(Math.exp(-e.deltaY * 0.0015), p.x, p.y); }, { passive: false });
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  hoverAt=local(e);
+  setHover(null);
+  zoomAt(Math.exp(-e.deltaY * 0.0015), hoverAt.x, hoverAt.y);
+}, { passive: false });
 let previewTimer;function setHover(hit) {
-  const tip = $('tip');
-  const next = hit ? { part: hit.mesh.userData.part, sub: hit.mesh.userData.sub } : null;
+  const tip = $('tip'), ring = $('pickRing');
+  const next = hit ? { part: hit.mesh.userData.part, sub: hit.mesh.userData.sub, piece: hit.mesh.userData.piece.userData.label } : null;
   if (JSON.stringify(next) !== JSON.stringify(state.hover)) { state.hover = next; refreshLit(); }
-  tip.hidden = !hit;
+  ring.hidden = tip.hidden = !hit;
+  tip.classList.toggle('on',!!hit);
+  canvas.style.cursor=hit?'pointer':'';
   clearTimeout(previewTimer);
   const area=$('preview');
   if(area){area.replaceChildren();ov.dirty=true;if(next&&!iso.pins.includes(next.sub))previewTimer=setTimeout(()=>{
    if(!area.isConnected||!iso.part||drag)return;
    const card=sheetCard(next.sub);card.querySelector('button').remove();area.append(card);ov.dirty=true;
   },240)}
-  if (hit && hoverAt) { tip.textContent = nameOf(hit); tip.style.left = `${hoverAt.x + 14}px`; tip.style.left=Math.min(hoverAt.x+14,W-tip.offsetWidth-5)+'px';tip.style.top = Math.min(hoverAt.y+14,H-tip.offsetHeight-5)+'px'; }
+  if (hit && hoverAt) {
+    tip.textContent = nameOf(hit);
+    const {x,y}=hoverAt, w=tip.offsetWidth, h=tip.offsetHeight;
+    ring.style.left=x+'px';
+    ring.style.top=y+'px';
+    tip.style.left=Math.max(4,x+14+w>W-4?x-w-14:x+14)+'px';
+    tip.style.top=Math.max(4,y+14+h>H-4?y-h-14:y+14)+'px';
+  }
 }
 function clickAt(p) {
   const hit = pickAt(p.x, p.y);
@@ -5278,8 +5319,10 @@ function resize() {
   U.uDpr.value = dpr;
   if (renderer) {
     renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
-    rtInk.setSize(W * dpr, H * dpr); rtColor.setSize(W * dpr, H * dpr);
-    post.uniforms.uTexel.value.set(1 / (W * dpr), 1 / (H * dpr));
+    const pw=canvas.width, ph=canvas.height;
+    rtInk.setSize(pw,ph); rtColor.setSize(pw,ph);
+    post.uniforms.uTexel.value.set(1 / pw, 1 / ph);
+    pickBuffer=null; hasDrawn=false;
   }
   // The first view waits for room: a hidden or tiny view would frame home far off to one side.
   if(W>50&&H>50){if(iso.part)frameIsolated();else if(!touched)homeView(true);homed=true}
@@ -5299,8 +5342,9 @@ function castShadows(){
  renderer.setRenderTarget(shadowMap);renderer.clear();renderer.render(scene,lightCam);
  scene.overrideMaterial=null;
 }
-function draw() {
-  axes();pickBuffer=null;
+function draw(highlightOnly = false) {
+  axes();
+  if (!highlightOnly) pickBuffer=null;
   const pt=new V3(0,0,-184).project(camera);
   U.uFloor.value.set((pt.x+1)*W/2,(pt.y+1)*H/2,450*ppwNow(),iso.part||state.explode||view.el<5?0:Math.sin(view.el*DEG));
   // The ink pass: normals, lit state and ids of what is solid; a ghost has no outline.
@@ -5365,14 +5409,22 @@ function frame() {
   // The overlay hides the moment anything moves and is laid out again once everything has stopped.
   if (active || moving) { if (ov.shown) hideOverlay(); ov.dirty = true; ov.at = t; }
   else { if (ov.dirty && t - ov.at > 0.12) layoutOverlay(); describeView(); }
-  if (hoverAt && !drag && !active) { const h = pickAt(hoverAt.x, hoverAt.y); setHover(h); hoverAt = null; }
-  if (!active && !moving && !dirty) return;
-  dirty = false;
-  // Lines inside a part fade as the view zooms out (full from twice the home zoom inward).
-  post.uniforms.uDetail.value = 0.45 + 0.55 * clamp((view.zoom / home.zoom - 1), 0, 1);
-  placeCamera();
-  draw();
-  hasDrawn = true;
+  if (active || moving || dirty) {
+    dirty = false;
+    post.uniforms.uDetail.value = 0.45 + 0.55 * clamp((view.zoom / home.zoom - 1), 0, 1);
+    placeCamera();
+    draw();
+    hasDrawn = true;
+  }
+  // Read IDs from the frame just drawn, including a resize or the final frame of a glide.
+  if (hoverAt && !drag && !active && hasDrawn) {
+    setHover(pickAt(hoverAt.x,hoverAt.y));
+    hoverAt=null;
+    if(dirty){
+      // Highlighting changes the colour, but keeps the same mesh IDs and positions.
+      dirty=false;draw(true);
+    }
+  }
 }
 
 // ---------- Start ----------
@@ -5394,7 +5446,7 @@ window.__app = {
   screenPointOf: (part, i = 0) => toClient((iso.part ? boxOfPiece(piecesOf.get(part)[i]) : piecesOf.get(part)[i].userData.restBox).getCenter(new V3())),
   screenRectOf:projectedRect, setUnit, setMode, setPlasma,
   // What is drawn under a point of the page: its part, sub-part and piece.
-  pickAt: (x, y) => { const r = canvas.getBoundingClientRect(), h = pickAt(x - r.left, y - r.top, true); return h ? { part: h.mesh.userData.part, sub: h.mesh.userData.sub, piece: h.mesh.userData.piece.userData.label, inst: h.inst } : null; },
+  pickAt: (x, y) => { const r = canvas.getBoundingClientRect(), h = pickAt(x - r.left, y - r.top, true, r); return h ? { part: h.mesh.userData.part, sub: h.mesh.userData.sub, piece: h.mesh.userData.piece.userData.label, inst: h.inst } : null; },
 };
 </script>
 </body>

@@ -32,6 +32,26 @@
           ]
         }
       ]
+    },
+    {
+      "name": "pointer-dark",
+      "w": 1302,
+      "h": 815,
+      "dpr": 1.75,
+      "reduced": true,
+      "hash": "#theme=dark&cut=0",
+      "steps": [
+        { "jsFile": ["common.js", "pointer.js"] },
+        { "move": "window.coilPoint" },
+        { "js": "return checkPointer('hover')" },
+        { "shot": "pointer-dark" },
+        { "move": [50, 350] },
+        { "js": "return checkPointer('leave')" },
+        { "move": "window.coilPoint" },
+        { "click": "window.coilPoint" },
+        { "js": "return checkPointer('click')" },
+        { "shot": "selected-dark" }
+      ]
     }
   ]
 }

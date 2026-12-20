@@ -2,6 +2,26 @@
   "ready": "window.__app && window.__app.ready()",
   "scenarios": [
     {
+      "name": "pointer-lab",
+      "w": 1379,
+      "h": 801,
+      "dpr": 1,
+      "reduced": true,
+      "hash": "#theme=lab&cut=0",
+      "steps": [
+        { "jsFile": ["common.js", "pointer.js"] },
+        { "move": "window.coilPoint" },
+        { "js": "return checkPointer('hover')" },
+        { "shot": "pointer-lab" },
+        { "move": [50, 350] },
+        { "js": "return checkPointer('leave')" },
+        { "move": "window.coilPoint" },
+        { "click": "window.coilPoint" },
+        { "js": "return checkPointer('click')" },
+        { "shot": "selected-lab" }
+      ]
+    },
+    {
       "name": "desktop",
       "w": 1440,
       "h": 900,

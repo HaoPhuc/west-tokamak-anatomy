@@ -1,10 +1,26 @@
 <!doctype html>
-<html lang="en" class="tb-folded workbench t-drawing" data-theme="lab" data-themes="drawing">
+<html lang="en" class="tb-folded workbench" data-theme="lab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WEST Tokamak · Interactive anatomy</title>
 <link rel="icon" href="data:,">
+<script>
+// Resolve the shared link or local preference before the first paint.
+const validLook=name=>name==='drawing'?'lab':['lab','greyscale','blueprint','dark'].includes(name)?name:null;
+function initialLook(){
+ const link=validLook(new URLSearchParams(location.hash.slice(1)).get('theme'))||validLook(new URLSearchParams(location.search).get('theme'));
+ if(link)return link;
+ try{return validLook(localStorage.getItem('anatomy-theme'))||'lab'}catch{return 'lab'}
+}
+function applyLookClass(name){
+ const root=document.documentElement;
+ root.dataset.theme=name;
+ for(const [key,cls] of [['lab','workbench'],['greyscale','greyscale'],['blueprint','blueprint'],['dark','holo']])
+  root.classList.toggle(cls,key===name);
+}
+applyLookClass(initialLook());
+</script>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="workspace.css">
 <link rel="stylesheet" href="west.css">
@@ -54,7 +70,12 @@
         <button type="button" id="bHand" aria-label="Hand control" aria-pressed="false" aria-controls="dialog" title="Use an open hand to turn, pinch to zoom (X)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 7.6V3.4a1.05 1.05 0 0 1 2.1 0V6m0-3.6a1.05 1.05 0 0 1 2.1 0V6m0-2.9a1.05 1.05 0 0 1 2.1 0V7m0-2.6a1.05 1.05 0 0 1 2.1.6v3.2c0 3-1.7 5.3-4.4 5.3-2.2 0-3.4-1-4.5-3L3.1 7.3c-.35-.7.1-1.5.9-1.5.5 0 .8.3 1.2.8z"/></svg><span class="lbl">Hand</span></button>
         <div class="ts-menu">
           <button type="button" id="bLook" aria-haspopup="true" aria-expanded="false" aria-controls="looks" title="Choose appearance"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5 2.9v6.6l-5 2.9-5-2.9V4.7zM3 4.7l5 2.9 5-2.9M8 7.6v6.6"/></svg><span class="lbl" id="lookName">Colour</span><span class="lbl mode" aria-hidden="true">mode</span><i class="car" aria-hidden="true"></i></button>
-<div class="mb lookmenu" id="looks" hidden><strong>Colour</strong><p>Material colours · Technical drawing</p><button id="bLegend">Material key</button></div>
+          <div class="mb lookmenu" role="radiogroup" aria-label="Theme" id="looks" hidden>
+            <button type="button" role="radio" data-look="lab" aria-checked="false" tabindex="-1" title="Colour: the machine in colour, in the lab"><svg viewBox="0 0 16 16"><circle cx="6" cy="6.3" r="3.6"/><circle cx="10" cy="6.3" r="3.6"/><circle cx="8" cy="9.7" r="3.6"/></svg><span class="lbl">Colour</span></button>
+            <button type="button" role="radio" data-look="greyscale" aria-checked="false" tabindex="-1" title="Greyscale: shaded in greys, with cast shadows"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1"/><path d="M1.5 3.5h4.3v9H1.5z" fill="currentColor"/><path d="M5.8 3.5h4.4v9H5.8z" fill="currentColor" fill-opacity=".45"/></svg><span class="lbl">Greyscale</span></button>
+            <button type="button" role="radio" data-look="blueprint" aria-checked="false" tabindex="-1" title="Blueprint: white drafting lines on blue paper, with a scale and a reference grid"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M9.5 13.5v-3h5M4 6h5M4 6v4"/></svg><span class="lbl">Blueprint</span></button>
+            <button type="button" role="radio" data-look="dark" aria-checked="false" tabindex="-1" title="Hologram: glowing blue on night"><svg viewBox="0 0 16 16"><path d="M8 1.8l5 2.9v6.6l-5 2.9-5-2.9V4.7zM3 4.7l5 2.9 5-2.9M8 7.6v6.6"/></svg><span class="lbl">Hologram</span></button>
+          </div>
         </div>
         <button type="button" id="bSettings" aria-label="Settings" title="Settings for text size, keyboard and ghost"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.6v1.8M8 12.6v1.8M1.6 8h1.8M12.6 8h1.8M3.5 3.5l1.3 1.3M11.2 11.2l1.3 1.3M3.5 12.5l1.3-1.3M11.2 4.8l1.3-1.3"/><circle cx="8" cy="8" r="4.6"/></svg><span class="lbl">Settings</span></button>
         <button type="button" id="bHelp" title="Keys, gestures and settings" aria-label="Help: keys, gestures and settings"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M6.1 6.3a1.9 1.9 0 1 1 2.8 1.7c-.6.4-.9.8-.9 1.5M8 11.6v.2"/></svg><span class="lbl">Help</span></button>
@@ -120,6 +141,11 @@
       <button type="button" id="bClearSelected" aria-label="Clear selection" title="Clear selection">✕</button>
     </div>
     <svg class="triad" id="triad" viewBox="-42 -42 84 84" aria-label="Orientation. Click an axis to look along it." role="group"></svg>
+      <div id="printFrame" aria-hidden="true">
+        <div class="zones horizontal"></div><div class="zones vertical"></div>
+        <span id="printScale"><i></i><span></span></span>
+        <span id="printTitle">WEST · Phase 2</span>
+      </div>
       <div id="notice" hidden></div>
       <div id="isobar" hidden>
         <div class="isorow">
@@ -187,7 +213,7 @@
   <p id="banner" class="banner" hidden></p>
 <svg id="overlay" class="overlay" aria-hidden="true"><line id="leader" visibility="hidden"/><circle id="leaderEnd" r="3" visibility="hidden"/></svg>
 <p id="status" class="sr-only" role="status" aria-live="polite"></p>
-<div id="themeWrap" hidden><select id="theme"></select></div>
+
 <script src="data.js"></script>
 <script src="machine.js"></script>
 <script type="module">
@@ -302,22 +328,34 @@ const scene = new THREE.Scene();
 const DIST = 2000;
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2 * DIST);
 camera.up.set(0, 0, 1);
+// Greyscale uses a depth-only pass from the key light. Allocate its target on first use.
+const lightCam=new THREE.OrthographicCamera(-1,1,1,-1,1,4000);
+const shadowMat=new THREE.ShaderMaterial({colorWrite:false,side:THREE.DoubleSide,
+ vertexShader:'void main(){ vec4 p=vec4(position,1.);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\ngl_Position=projectionMatrix*modelViewMatrix*p; }'
+});
+let shadowMap;
 const U = {
+  tShadow:{value:null},uShadowMatrix:{value:new THREE.Matrix4()},
   uLight: { value: new V3(-0.42, 0.58, 0.7).normalize() }, // in view space: the light turns with the view
   uFloor:{value:new THREE.Vector4()}, uPaper: { value: new THREE.Color() }, uInk: { value: new THREE.Color() }, uLitC: { value: new THREE.Color() },
-  uFlat: { value: 0 }, uFocus: { value: 0 }, uGhost: { value: 0.13 }, uDpr: { value: 1 },
+  uLook: { value: 0 }, uFocus: { value: 0 }, uGhost: { value: 0.13 }, uDpr: { value: 1 },
 };
+// Names match MinimaK links. Older WEST links used "drawing" for Colour.
 const THEMES = {
-  // `lit` is the selection colour: chosen against the machine's own colours (teal is free next to copper and steel).
-  drawing: { name: 'Drawing', paper:'#12161d',ink:'#10131b',lit:'#ff9b46',flat:0,ghost:0.009 },
+  lab:       { mode:0, paper:'#12161d', ink:'#10131b', lit:'#ff9b46', ghost:.009 },
+  greyscale: { mode:1, paper:'#f5f2ea', ink:'#181818', lit:'#ff7a1a', ghost:.025 },
+  blueprint: { mode:2, paper:'#1b4a84', ink:'#dceaff', lit:'#ff604e', ghost:.012 },
+  dark:      { mode:3, paper:'#071626', ink:'#bfeeff', lit:'#ff8a30', ghost:.006 }
 };
-const SHIPPED = document.documentElement.dataset.themes.split(/\s+/).filter((n) => THEMES[n]);
-$('theme').replaceChildren(...SHIPPED.map((n) => { const o = el('option', '', THEMES[n].name); o.value = n; return o; }));
-$('themeWrap').hidden = SHIPPED.length < 2; // one theme: no choice to offer
+const SHIPPED=Object.keys(THEMES);
+const lookBtns=[...$('looks').querySelectorAll('[data-look]')];
+const themeName=()=>document.documentElement.dataset.theme;
 const TONES = {steel:'#d6d9df',steel2:'#939eaf',bolt:'#4a6078',copper:'#cc6637',bronze:'#ce8047',blue:'#637b96',gold:'#eca049',glass:'#5396af',graphite:'#364e69',arrayTile:'#60758b',tungsten:'#60758b',teal:'#34818e',plasma:'#ee408a'};
 
 // ---------- Materials: colour, ink (normals + lit state + id), ghost, glass ----------
 const VERT = /* glsl */`
+  uniform mat4 uShadowMatrix;
+  varying vec4 vShadow;
   varying vec2 blockUV;
   varying vec3 machinePosition;
   varying vec3 vN;
@@ -330,14 +368,17 @@ const VERT = /* glsl */`
       p = instanceMatrix * p;
       n = mat3(instanceMatrix) * n;
     #endif
+    vShadow=uShadowMatrix*modelMatrix*p;
     vN = normalize(normalMatrix * n);
     gl_Position = projectionMatrix * modelViewMatrix * p;
   }`;
 const FRAG_COLOR = /* glsl */`
   varying vec2 blockUV;
   varying vec3 machinePosition;
+  varying vec4 vShadow;
+  uniform sampler2D tShadow;
   uniform vec3 uColor, uLight, uPaper, uInk, uLitC;
-  uniform float uLit, uFlat, uFocus, uDpr;
+  uniform float uLit, uLook, uFocus, uDpr;
   varying vec3 vN;
     // High-contrast darkroom studio environment: deep matte blacks, crisp HDR twin softbox
   // strips, directional warm key, cool fill, subtle warm copper bounce on adjacent metal,
@@ -388,7 +429,7 @@ void main() {
     }
     vec3 n = normalize(vN);
     float w = smoothstep(-0.4, 1.0, dot(n, uLight));
-    vec3 c = mix(uColor, uPaper * 1.1, uFlat) * mix(mix(0.66, 1.05, w), 0.95 + 0.08 * w, uFlat);
+    vec3 c;
     float sky = .5+.5*n.y;
     float spec=pow(max(0.,dot(n,normalize(vec3(-.32,.56,.77)))),22.)+.38*pow(max(0.,dot(n,normalize(vec3(.8,.3,.5)))),16.);
     float streak=pow(1.-abs(n.y-.28)*.65,14.);
@@ -412,6 +453,23 @@ void main() {
       c+=fade*(vec3(.11,.18,.19)*pow(max(0.,filament),2.)+.05*filament);
       c+=.07*vec3(.7,.5,1.)*sin(z*.42+angle*2.);
     #endif
+    if(uLook==1.){
+      // Five lighting bands on neutral surfaces, with a shadow cast by adjacent pieces.
+      float albedo=.72+.28*dot(uColor,vec3(.21,.72,.07));
+      float d=dot(n,uLight);
+      float shade=d>.62?1.06:d>.25?.94:d>-.10?.82:d>-.45?.68:.54;
+      vec3 q=vShadow.xyz*.5+.5;
+      float shadow=0.;
+      if(min(q.x,q.y)>0. && max(q.x,q.y)<1.){
+        for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+          float d=texture2D(tShadow,q.xy+vec2(float(i),float(j))/2048.).r;
+          shadow+=step(d+.0007,q.z);
+        }
+      }
+      c=vec3(shade*albedo*(1.-.033*shadow));
+    }else if(uLook==2.){
+      c=uPaper*(.93+.18*w+.07*sky);
+    }
     c = mix(c, uPaper, uFocus * (1.0 - step(0.4, uLit)));      // while something is selected, the rest steps back
     if (uLit > 0.2) {                                          // the highlight: a thin layer of coloured glass
       float kept = step(0.4, uLit);
@@ -420,13 +478,30 @@ void main() {
     }
     gl_FragColor = vec4(c, 1.0);
   }`;
+const FRAG_HOLO = /* glsl */`
+  uniform float uLit, uFocus, uDpr;
+  uniform vec3 uLitC;
+  varying vec3 vN;
+  void main(){
+    vec3 n=normalize(vN);
+    float rim=pow(1.-abs(n.z),2.6);
+    float power=.012+.107*rim+.009*max(n.y,0.);
+    vec3 tint=vec3(.09,.56,1.);
+    #ifdef PLASMA
+      tint=vec3(1.,.12,.62);
+      power=.30+.18*rim;
+    #endif
+    if(uLit>.2){tint=uLitC;power+=.18;}
+    else power*=1.-uFocus;
+    gl_FragColor=vec4(tint,power);
+  }`;
 const FRAG_GLASS = /* glsl */`
   uniform vec3 uColor, uLitC;
-  uniform float uLit;
+  uniform float uLit, uLook;
   varying vec3 vN;
   void main() {
     float rim = pow(1.0 - abs(normalize(vN).z), 2.0), lit = step(0.2, uLit);
-    gl_FragColor = vec4(mix(uColor, uLitC, 0.5 * lit), 0.2 + 0.3 * rim + 0.25 * lit);
+    gl_FragColor = vec4(mix(uLook==1. ? vec3(.8) : uColor, uLitC, 0.5 * lit), 0.2 + 0.3 * rim + 0.25 * lit);
   }`;
 const FRAG_INK = /* glsl */`
   uniform float uId, uLitS;
@@ -436,9 +511,9 @@ const FRAG_INK = /* glsl */`
   }`;
 const FRAG_GHOST = /* glsl */`
   uniform vec3 uInk;
-  uniform float uGhost;
+  uniform float uGhost, uLook;
   varying vec3 vN;
-  void main() { float rim = pow(1.0 - abs(normalize(vN).z), 1.5); gl_FragColor = vec4(vec3(.58,.68,.82), uGhost * (0.35 + 0.65 * rim)); }`;
+  void main() { float rim = pow(1.0 - abs(normalize(vN).z), 1.5); gl_FragColor = vec4(uLook==1. ? vec3(.18) : vec3(.58,.68,.82), uGhost * (0.35 + 0.65 * rim)); }`;
 const colorMats = new Map();
 function colorMat(tone) {
   if (colorMats.has(tone)) return colorMats.get(tone);
@@ -452,7 +527,7 @@ function colorMat(tone) {
   return m;
 }
 const INK = new THREE.ShaderMaterial({ uniforms: { uId: { value: 0 }, uLitS: { value: 0 } }, vertexShader: VERT, fragmentShader: FRAG_INK, side: THREE.DoubleSide });
-const GHOST = new THREE.ShaderMaterial({ uniforms: { uInk: U.uInk, uGhost: U.uGhost }, vertexShader: VERT, fragmentShader: FRAG_GHOST, transparent: true, depthWrite: false });
+const GHOST = new THREE.ShaderMaterial({ uniforms: { uLook: U.uLook, uInk: U.uInk, uGhost: U.uGhost }, vertexShader: VERT, fragmentShader: FRAG_GHOST, transparent: true, depthWrite: false });
 // Shared materials take each mesh's own state just before it draws.
 function perMesh(r, s, c, g, material) {
   const u = material.uniforms;
@@ -519,19 +594,19 @@ const rtInk = new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthT
 rtInk.texture.minFilter=rtInk.texture.magFilter=THREE.NearestFilter;
 const rtColor = new THREE.WebGLRenderTarget(1, 1);
 const post = new THREE.ShaderMaterial({
-  uniforms: { tColor: { value: rtColor.texture }, tInk: { value: rtInk.texture }, tDepth: { value: rtInk.depthTexture }, uFloor: U.uFloor, uTexel: { value: new THREE.Vector2(1, 1) },
+  uniforms: { uLook:U.uLook, tColor: { value: rtColor.texture }, tInk: { value: rtInk.texture }, tDepth: { value: rtInk.depthTexture }, uFloor: U.uFloor, uTexel: { value: new THREE.Vector2(1, 1) },
     uRange: { value: camera.far - camera.near }, uInk: U.uInk, uLitC: U.uLitC, uDetail: { value: 1 }, uDpr: U.uDpr, uDepthT: { value: 0.4 } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
   fragmentShader: /* glsl */`
     uniform sampler2D tColor, tInk, tDepth;
     uniform vec2 uTexel;
-    uniform float uRange, uDetail, uDpr, uDepthT;
+    uniform float uLook, uRange, uDetail, uDpr, uDepthT;
     uniform vec3 uInk, uLitC;
     varying vec2 vUv;
     vec4 inkAt(vec2 uv) {vec4 v=texture2D(tInk,uv);v.b=floor(v.b*255./16.+.01)/20.;return v;}
     float dep(vec2 uv) { return texture2D(tDepth, uv).x * uRange; } // orthographic: depth is linear, in cm
     vec3 nrm(vec4 t) { vec2 xy = t.xy * 2.0 - 1.0; return vec3(xy, sqrt(max(0.0, 1.0 - dot(xy, xy)))); }
-    const vec3 uStageBot=vec3(.035,.043,.059),uStageTop=vec3(.071,.086,.114);const float uWorkspace=1.;const vec4 uGridC=vec4(.71,.77,.85,.045);
+    const vec3 uStageBot=vec3(.035,.043,.059),uStageTop=vec3(.071,.086,.114);const vec4 uGridC=vec4(.71,.77,.85,.045);
       float scatter(vec2 p) {
         vec3 a = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
         a += dot(a, a.yzx + 33.33);
@@ -551,7 +626,22 @@ const post = new THREE.ShaderMaterial({
         vec2 p = (px - size * 0.5) / min(size.x, size.y);
         float grain = scatter(floor(px)) - 0.5;
         vec3 c = mix(uStageBot, uStageTop, uv.y);
-        if (uWorkspace < 1.5) {
+        vec2 center=px-size*.5;
+        if(uLook==2.){
+          vec2 paper=vec2(px.x-22.,size.y-px.y-22.);
+          vec2 major=step(mod(paper,80.),vec2(1.)),minor=step(mod(paper,16.),vec2(1.));
+          float lines=max(.074*max(major.x,major.y),.035*max(minor.x,minor.y));
+          return vec3(.105,.29,.517)*(1.08-.32*dot(uv-.5,uv-.5)) + grain*.018 + lines;
+        }
+        if(uLook==1.){
+          vec2 crosshair=abs(mod(center+60.,120.)-60.);
+          float dots=1.-smoothstep(.35,1.25,length(mod(center+12.,24.)-12.));
+          float plus=(1.-step(.6,min(crosshair.x,crosshair.y)))*step(max(crosshair.x,crosshair.y),4.);
+          c=mix(vec3(.896,.875,.84),vec3(1.,.987,.955),exp(-3.2*dot(p,p)))-max(.18*dots,.24*plus);
+        }else if(uLook==3.){
+          vec2 grid=step(mod(px,44.),vec2(1.));
+          c=mix(vec3(.018,.048,.083),vec3(.07,.16,.245),exp(-5.*dot(p,p)))+max(grid.x,grid.y)*.019;
+        }else{
           // Dark photography studio cyclorama with a very transparent aurora veil layered on top.
           float x = uv.x - 0.5;
           float y = uv.y - 0.49 - x * 0.28 + 0.093 * sin(x * 8.0);
@@ -585,8 +675,16 @@ const post = new THREE.ShaderMaterial({
           float d=length(offset),t=atan(offset.y,offset.x);
           float detail=1.-smoothstep(.0,.006,abs(d-.90));
           float tick=smoothstep(.22,.27,fract(t*36.6056))*step(.91,d)*step(d,.96);
-          c*=1.-.7*exp(-d*d*2.);
-          c+=vec3(.11,.072,.036)*(.85*detail+.64*tick);
+          if(uLook==3.){
+            float halo=exp(-abs(d-.90)*55.);
+            float beam=exp(-5.*offset.x*offset.x)*smoothstep(-.75,.15,offset.y)*exp(-abs(offset.y)*.45);
+            c+=vec3(.06,.61,.92)*(.48*detail+.25*tick+.28*halo+.15*beam);
+          }else if(uLook==1.){
+            c*=1.-.59*exp(-d*d*3.)-.15*(detail+tick);
+          }else{
+            c*=1.-.7*exp(-d*d*2.);
+            c+=vec3(.11,.072,.036)*(.85*detail+.64*tick);
+          }
         }
         return c+grain*.024; }
 void main() {
@@ -606,12 +704,27 @@ void main() {
       float eD = smoothstep(uDepthT, uDepthT * 3.0, lap), eN = smoothstep(0.2, 0.55, ne) * 0.72;
       float outline = max(eD, ide * 0.95) * smoothstep(1.5, 4.0, lap);
       float e = mix(outline, max(max(eD, eN), ide * 0.95), c0.b > 0.4 ? 1.0 : uDetail);
-      vec3 c = mix(texture2D(tColor, vUv).rgb, uInk, clamp(e, 0.0, 1.0) * 0.47);
-      // The selection's line: just inside a lit part's own silhouette, never on a part in front of it.
-      if(c0.a==0. && d0>uRange-.1){
-        c+=workspaceAt(gl_FragCoord.xy/uDpr);
+      vec4 paint=texture2D(tColor,vUv);
+      bool empty=c0.a==0. && d0>uRange-.1;
+      vec3 c=paint.rgb;
+      if(uLook==3.){
+        // Compress overlapping glass and add a narrow luminous fringe to the nearest edges.
+        vec3 glow=vec3(0.);
+        for(int i=0;i<8;i++){
+          float a=float(i)*.785398;
+          vec2 off=vec2(cos(a),sin(a))*uTexel*uDpr;
+          glow+=texture2D(tColor,vUv+off*2.).rgb+texture2D(tColor,vUv+off*5.).rgb;
+        }
+        vec3 energy=paint.rgb+.018*glow;
+        c=workspaceAt(gl_FragCoord.xy/uDpr)*.94+vec3(.44,.62,.81)*(1.-exp(-energy*1.28));
+        c+=uInk*clamp(e,0.,1.)*.49;
+        if(c0.b>.2)c=mix(c,uLitC,.63);
+      }else{
+        if(empty)c+=workspaceAt(gl_FragCoord.xy/uDpr)*(1.-paint.a);
+        float weight=uLook==2. ? .92 : uLook==1. ? .84 : .47;
+        c=mix(c,uInk,clamp(e,0.,1.)*weight);
       }
-      if(d0<uRange-.1){
+      if(d0<uRange-.1 && uLook<1.5){
         float occlusion=0.;
         for(int i=0;i<12;i++){
           float a=float(i)*2.39996;
@@ -662,7 +775,7 @@ function insets() {
  const bar=$('isobar'), top=bar.hidden?$('rowExplore'):$('toolbar');
  const stageBox=stage.getBoundingClientRect();
  return {l:0,r:0,t:Math.max(0,top.getBoundingClientRect().bottom-stageBox.top)+6,
- b:bar.hidden?Math.max(0,stageBox.bottom-$('navCluster').getBoundingClientRect().top)+6:12};
+ b:bar.hidden?Math.max(0,stageBox.bottom-$('navCluster').getBoundingClientRect().top)+6:($('statbar').offsetHeight+24)};
 }
 function shownMesh(m){
  const pc=m.userData.piece,mode=m.userData.mode,id=m.userData.part;
@@ -715,6 +828,10 @@ function axes(){
  const cm=65/ppwNow(),unit=10**Math.floor(Math.log10(cm)),val=[1,2,5].filter(n=>n*unit<=cm).pop()*unit;
  $('scale2').firstElementChild.style.width=val*ppwNow()+'px';
  $('scale2').lastElementChild.textContent=val>=100?val/100+' m':Number(val.toPrecision(3))+' cm';
+ if(themeName()==='blueprint'){
+  $('printScale').firstElementChild.style.width=val*ppwNow()+'px';
+  $('printScale').lastElementChild.textContent=$('scale2').lastElementChild.textContent;
+ }
 }
 
 function startGlide(dur, delay = 0) { glide = reduce.matches || !dur ? null : { at: now() + delay, dur, from: null }; if (!glide) setTo(view, goal); dirty = true; }
@@ -980,14 +1097,48 @@ function back() {
   else if (iso.part) endInspect();
   else if (state.select) select(null);
 }
-function setTheme(name, o = {}) {
-  if (!THEMES[name] || (!SHIPPED.includes(name) && !o.unshipped)) return;
-  const t = THEMES[name];
-  if (SHIPPED.includes(name)) try { localStorage.setItem('anatomy-theme', name); } catch { /* storage unavailable */ }
-  U.uPaper.value.set(t.paper); U.uInk.value.set(t.ink); U.uLitC.value.set(t.lit); U.uFlat.value = t.flat; U.uGhost.value = t.ghost;
-  $('theme').value = name; dirty = true; ov.dirty = true;
+function setTheme(requested){
+ const name=validLook(requested);
+ if(!name)return;
+ const t=THEMES[name];
+ applyLookClass(name);
+ for(const btn of lookBtns){
+  const active=btn.dataset.look===name;
+  btn.setAttribute('aria-checked',String(active));btn.tabIndex=active?0:-1;
+  if(active)$('lookName').textContent=btn.querySelector('.lbl').textContent;
+ }
+ $('bLook').setAttribute('aria-label','Appearance · '+$('lookName').textContent);
+ try{localStorage.setItem('anatomy-theme',name)}catch{}
+ U.uPaper.value.set(t.paper);U.uInk.value.set(t.ink);U.uLitC.value.set(t.lit);
+ U.uLook.value=t.mode;U.uGhost.value=t.ghost;
+ for(const [tone,m] of colorMats){
+  const hologram=name==='dark',glass=tone==='glass';
+  m.fragmentShader=hologram?FRAG_HOLO:glass?FRAG_GLASS:FRAG_COLOR;
+  m.blending=hologram?THREE.AdditiveBlending:THREE.NormalBlending;
+  m.transparent=hologram||glass;m.depthWrite=!m.transparent;
+  m.needsUpdate=true;
+ }
+ dirty=true;ov.dirty=true;
 }
-const themeName = () => 'drawing';
+function appearanceMenu(){
+ const trigger=$('bLook'),menu=$('looks');
+ const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};
+ trigger.onclick=()=>{
+  if(!menu.hidden){close();return}
+  menu.hidden=false;trigger.setAttribute('aria-expanded','true');
+  menu.querySelector('[aria-checked=true]').focus({preventScroll:true});
+ };
+ for(const btn of lookBtns)btn.onclick=()=>{setTheme(btn.dataset.look);close();trigger.focus({preventScroll:true})};
+ menu.onkeydown=e=>{
+  const d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];
+  if(!d)return;
+  e.preventDefault();e.stopPropagation();
+  const next=lookBtns[(lookBtns.indexOf(e.target)+d+lookBtns.length)%lookBtns.length];
+  setTheme(next.dataset.look);next.focus();
+ };
+ document.addEventListener('pointerdown',e=>{if(!trigger.parentNode.contains(e.target))close()});
+ document.addEventListener('focusin',e=>{if(!trigger.parentNode.contains(e.target))close()});
+}
 
 // ---------- The panel: parts list, part record, sheets ----------
 const hiddenParts=new Set(), collapsed=new Set(), record=el('div'), app=document.querySelector('.app');
@@ -1039,6 +1190,9 @@ function thumb(p){
  const span=el('span','thumb');
  span.setAttribute('aria-hidden','true');
  span.style.setProperty('--p-dark','url("'+(window.PART_ART?.[p.id]||'')+'")');
+ span.style.setProperty('--p-light','var(--p-dark)');
+ span.style.setProperty('--p-blueprint','var(--p-dark)');
+ span.style.setProperty('--p-greyscale','var(--p-dark)');
  return span;
 }
 function eye(parts,name){
@@ -1148,6 +1302,11 @@ function reference(){
  return box;
 }
 function initWorkspace(){
+ for(const [cls,codes] of [['horizontal','123456'],['vertical','ABCD']]){
+  const row=$('printFrame').querySelector('.'+cls);
+  for(const code of codes)row.append(el('span','',code));
+  row.after(row.cloneNode(true));
+ }
  $('toolbar').append($('isobar'));
  $('bApart').before(el('span','divider'));
  $('bSheets').onclick=()=>{
@@ -1205,7 +1364,8 @@ function initWorkspace(){
  grip.onpointerdown=e=>grip.setPointerCapture(e.pointerId);
  grip.onpointermove=e=>{if(grip.hasPointerCapture(e.pointerId))app.style.setProperty('--iw',clamp(innerWidth-e.clientX,330,innerWidth*.5)+'px')};
  grip.ondblclick=()=>app.style.removeProperty('--iw');
- for(const [id,target] of [['bLook','looks'],['bViews','viewMenu']]){
+ appearanceMenu();
+ for(const [id,target] of [['bViews','viewMenu']]){
   const close=()=>{$(target).hidden=true;$(id).setAttribute('aria-expanded','false')};
   $(id).onclick=()=>{if(!$(target).hidden)close();else{$(target).hidden=false;$(id).setAttribute('aria-expanded','true')}};
   document.addEventListener('click',e=>{if(!$(id).contains(e.target))close()});
@@ -1216,12 +1376,12 @@ function initWorkspace(){
  };
  $('bRotate').onclick=()=>{rotating=!rotating;$('bRotate').title=(rotating?'Stop':'Start')+' automatic rotation';$('bRotate').setAttribute('aria-pressed',rotating)};
  $('bAxis').onclick=()=>{axis=!axis;$('bAxis').setAttribute('aria-pressed',axis);};
- $('bLegend').onclick=()=>openDialog('Material key',...[['steel','Steel'],['copper','Copper'],['tungsten','Tungsten'],['glass','Viewing window'],['plasma','Plasma']].map(([tone,name])=>{
+ const legend=el('button','','Material key');legend.id='bLegend';legend.onclick=()=>openDialog('Material key',...[['steel','Steel'],['copper','Copper'],['tungsten','Tungsten'],['glass','Viewing window'],['plasma','Plasma']].map(([tone,name])=>{
   const row=el('p','',name);row.style.borderLeft='12px solid '+TONES[tone];row.style.paddingLeft='10px';return row
  }));
  $('bSettings').onclick=()=>{
   const labels=[['Enlarge text',app.classList.contains('large'),v=>app.classList.toggle('large',v)],['Single-letter shortcuts',shortcuts,v=>shortcuts=v],['Ghost surrounding parts',iso.context,setGhost]];
-  openDialog('Settings',...labels.map(([text,val,change])=>{const l=el('label'),x=el('input');x.type='checkbox';x.checked=val;x.onchange=()=>change(x.checked);l.append(x,text);return l}));
+  openDialog('Settings',legend,...labels.map(([text,val,change])=>{const l=el('label'),x=el('input');x.type='checkbox';x.checked=val;x.onchange=()=>change(x.checked);l.append(x,text);return l}));
  };
  setupInput();
 }
@@ -1516,7 +1676,7 @@ function writeLink() { // a new part or piece adds a history entry; anything els
 function applyLink(hash) {
   const q = new URLSearchParams(hash.replace(/^#/,''));
   hiddenParts.clear();for(const id of (q.get('hide')||'').split(','))if(partById.has(id))hiddenParts.add(id);
-  if (q.has('theme')) setTheme(q.get('theme'));
+  if (q.has('theme')&&q.get('theme')!==themeName()) setTheme(q.get('theme'));
   setPlasma(q.get('plasma')!=='0');state.cut=q.get('cut')!=='0'; setExplode(q.has('explode'));setGhost(q.get('ghost')!=='0');
   if (q.has('explode')) {state.spread=clamp(+q.get('explode')||1,.4,2.5);$('sSpread').value=state.spread;$('oSpread').textContent=state.spread.toFixed(1)+'×';if(!q.has('part'))frameParts(pieces,1.08)}
   const part = q.get('part');
@@ -1608,7 +1768,7 @@ const typing = () => /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.ta
 addEventListener('keydown', (e) => {
   if($('dialog').open)return;
   if(e.key==='Escape'&&(!$('looks').hidden||!$('viewMenu').hidden)){
-   if(!$('looks').hidden)$('bLook').click();else $('bViews').click();return;
+   if(!$('looks').hidden){$('bLook').click();$('bLook').focus()}else $('bViews').click();return;
   }
   if (e.key === 'Escape') { e.preventDefault(); if(document.activeElement===$('search')){$('search').value='';renderList();canvas.focus()}else back(); return; }
   if (typing() || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1649,7 +1809,7 @@ $('bExplode').onclick = () => setExplode(!state.explode);
 $('sSpread').oninput = (e) => setSpread(e.target.value);
 $('sApart').oninput = (e) => setSpread(e.target.value);
 $('bHome').onclick = () => (iso.part ? frameIsolated(0.8) : homeView());
-$('theme').onchange = (e) => setTheme(e.target.value);
+
 $('bPrev').onclick = () => stepPiece(-1);
 $('bNext').onclick = () => stepPiece(1);
 $('bAll').onclick = () => setFocus(null);
@@ -1673,6 +1833,20 @@ function resize() {
   if(W>50&&H>50){if(iso.part)frameIsolated();else if(!touched)homeView(true);homed=true}
   dirty = true; ov.dirty = true;
 }
+function castShadows(){
+ if(!shadowMap){
+  shadowMap=new THREE.WebGLRenderTarget(2048,2048,{depthTexture:new THREE.DepthTexture(2048,2048)});
+  U.tShadow.value=shadowMap.depthTexture;
+ }
+ const span=fit.half/view.zoom*Math.max(1,W/H)*1.3;
+ lightCam.left=lightCam.bottom=-span;lightCam.right=lightCam.top=span;
+ lightCam.position.copy(U.uLight.value).applyQuaternion(camera.quaternion).multiplyScalar(DIST).add(view.target);
+ lightCam.lookAt(view.target);lightCam.updateProjectionMatrix();lightCam.updateMatrixWorld();
+ U.uShadowMatrix.value.multiplyMatrices(lightCam.projectionMatrix,lightCam.matrixWorldInverse);
+ scene.overrideMaterial=shadowMat;
+ renderer.setRenderTarget(shadowMap);renderer.clear();renderer.render(scene,lightCam);
+ scene.overrideMaterial=null;
+}
 function draw() {
   axes();pickBuffer=null;
   const pt=new V3(0,0,-184).project(camera);
@@ -1680,13 +1854,14 @@ function draw() {
   // The ink pass: normals, lit state and ids of what is solid; a ghost has no outline.
   for (const m of solids) { const pc = m.userData.piece; m.material = INK; m.visible = shownMesh(m) && pc.visible && !pc.userData.ghost; }
   renderer.setRenderTarget(rtInk); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
+  if(themeName()==='greyscale')castShadows();
   // The colour pass: the solid parts in their materials, the context as an x-ray ghost without its fasteners.
   for (const m of solids) {
     const pc = m.userData.piece;
     m.visible = shownMesh(m) && pc.visible && !(pc.userData.ghost && FINE.has(m.userData.tone));
     m.material = pc.userData.ghost ? GHOST : m.userData.colorMat;
   }
-  renderer.setRenderTarget(rtColor); renderer.setClearColor(0, 1); renderer.clear(); renderer.render(scene, camera);
+  renderer.setRenderTarget(rtColor); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(scene, camera);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 }
 let lastT = now();
@@ -1749,7 +1924,7 @@ function frame() {
 }
 
 // ---------- Start ----------
-setTheme(SHIPPED.includes(themeName()) ? themeName() : SHIPPED[0]);
+setTheme(themeName());
 initWorkspace();
 renderList(); renderRecord(); renderIsobar();
 if (renderer) { new ResizeObserver(() => resize()).observe(stage); resize(); }

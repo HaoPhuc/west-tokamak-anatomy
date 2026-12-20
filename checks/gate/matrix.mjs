@@ -58,6 +58,7 @@ const config = {
 const lib = SUITES.map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n;\n');
 const step = (body) => ({ js: `window.__checkConfig = ${JSON.stringify(config)};\n${lib}\n;\n${body}\nreturn finish();` });
 // States run in order in one step: each one's js starts from where the one before left the page.
+const checkLook = theme => `ok('saved appearance is restored', document.documentElement.dataset.theme===${JSON.stringify(theme==='drawing'?'lab':theme)}, document.documentElement.dataset.theme);\n`;
 const visual = states.map(([st, js]) =>
   `${js ? `${js};\n` : ''}await settled(); await checkLayout(${JSON.stringify(st)}); await checkContrast(${JSON.stringify(st)});`).join('\n');
 const setup = (theme, t) => [
@@ -69,12 +70,12 @@ const scen = [];
 const texts = textKey && !quick ? [1, 2] : [1];
 for (const theme of themes) for (const [w, h] of sizes) for (const t of texts) {
   const name = `${w}x${h}-${theme}${textKey ? `-${t}x` : ''}`;
-  scen.push({ name, w, h, reduced: true, setup: setup(theme, t), steps: [step(visual), { shot: name }] });
+  scen.push({ name, w, h, reduced: true, setup: setup(theme, t), steps: [step(checkLook(theme)+visual), { shot: name }] });
 }
-for (const theme of themes) scen.push({ name: `phone-${theme}`, w: 390, h: 844, dpr: 2, mobile: true, reduced: true, setup: setup(theme, 1), steps: [step(visual), { shot: `phone-${theme}` }] });
+for (const theme of themes) scen.push({ name: `phone-${theme}`, w: 390, h: 844, dpr: 2, mobile: true, reduced: true, setup: setup(theme, 1), steps: [step(checkLook(theme)+visual), { shot: `phone-${theme}` }] });
 if (!quick) {
-  scen.push({ name: 'phone-small', w: 320, h: 640, dpr: 2, mobile: true, reduced: true, setup: setup(themes[0], 1), steps: [step(visual), { shot: 'phone-small' }] });
-  scen.push({ name: 'motion-on', w: 1280, h: 800, setup: setup(themes[0], 1), steps: [step(visual)] });
+  scen.push({ name: 'phone-small', w: 320, h: 640, dpr: 2, mobile: true, reduced: true, setup: setup(themes[0], 1), steps: [step(checkLook(themes[0])+visual), { shot: 'phone-small' }] });
+  scen.push({ name: 'motion-on', w: 1280, h: 800, setup: setup(themes[0], 1), steps: [step(checkLook(themes[0])+visual)] });
   links.forEach((hash, i) => scen.push({ name: `link-${i + 1}`, w: 1440, h: 900, reduced: true, hash, setup: setup(themes[0], 1),
     steps: [step(`await settled(); ok(${JSON.stringify(`link ${hash}: the page's own link matches the address`)}, !A.linkOf || A.linkOf() === location.hash, A.linkOf ? A.linkOf() : ''); await checkLayout(${JSON.stringify('link ' + hash)});`), { shot: `link-${i + 1}` }] }));
 }

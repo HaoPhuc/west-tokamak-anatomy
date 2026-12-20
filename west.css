@@ -53,8 +53,6 @@
 #kfRefs a{font-size:12px;text-decoration:none;margin-left:4px}
 #tree .muted-row .thumb,#tree .muted-row .nm{opacity:.42}
 #tree .caret{cursor:pointer}
-#looks{padding:14px;width:210px}
-#looks p{color:var(--muted);line-height:1.45}
 #dialog{width:min(580px,94vw);max-height:84dvh;overflow:auto;background:#11161e;border:1px solid #373e49;color:var(--ink);padding:0 23px 20px;font:400 14px/1.5 var(--sans);border-radius:14px}
 #dialog::backdrop{background:#06090ec4}
 #dialog header{position:sticky;top:0;background:#11161e;border-bottom:1px solid var(--edge);margin-bottom:18px;z-index:1}
@@ -131,3 +129,53 @@
 #inspPanel .part-no{line-height:1.35}
 #card #toolbar #plasmaSwitch{cursor:pointer}
 #dialog button:disabled{opacity:.55;cursor:default}
+/* Adapt the device-specific sheets and controls to the shared appearances. */
+#looks{padding:5px;width:auto;z-index:20}
+#looks button{width:100%;min-height:36px;font-size:13px;gap:10px}
+#looks button[aria-checked=true]{background:var(--chip);color:var(--hi-text)}
+#looks button[aria-checked=true]::after{content:'✓';margin-left:auto}
+#looks button:hover{background:var(--soft)}
+#looks svg{width:16px;height:16px;flex:none}
+@media(pointer:coarse),(max-width:660px){.top #looks button{min-height:44px}}
+.greyscale #hint{color:var(--ink)}
+:is(.holo,.greyscale,.blueprint) :is(#tree .ti,.rec-head) .thumb::before{background-position:center;background-size:contain;background-repeat:no-repeat}
+.greyscale :is(#tree .ti,.rec-head) .thumb::before{filter:grayscale(1) invert(1)}
+.greyscale #card .triad{filter:grayscale(1);background:#262626ab}
+.blueprint :is(#tree .ti,.rec-head) .thumb::before{mix-blend-mode:screen;filter:brightness(1.3)}
+:is(.greyscale,.blueprint,.holo) :is(#dialog,#dialog header,#unitNum,#card.inspecting #toolbar,#record .sheet,#inspBody .part-tile,#tip,#notice){background:var(--card);border-color:var(--edge)}
+:is(.greyscale,.blueprint,.holo) :is(#isobar button[aria-pressed=true],#record .made[aria-pressed=true]){background:var(--chip)}
+:is(.greyscale,.blueprint,.holo) :is(#isobar #bDone,#dialog .primary,#inspBody .primary){background:var(--primary);color:var(--on-primary)}
+.blueprint :is(#record button,#record .sheet,#record .part-tile,#card.inspecting #toolbar,#isobar button,#unitNum,#isobar .grp){border-radius:0}
+.blueprint #card .triad{background:#123662b8}
+#card #printFrame{display:none}
+.blueprint #card #printFrame{display:block;position:absolute;inset:8px;pointer-events:none;border:1px solid #d5eaff99;color:#dcecff;z-index:1;font:600 12px/1 var(--mono)}
+#printFrame .zones{position:absolute;display:flex}
+#printFrame .horizontal{height:14px;left:13px;right:13px;top:-1px}
+#printFrame .horizontal+.horizontal{top:auto;bottom:-1px}
+#printFrame .vertical{width:14px;top:13px;bottom:13px;left:-1px;flex-direction:column}
+#printFrame .vertical+.vertical{left:auto;right:-1px}
+#printFrame .zones span{flex:1;display:grid;place-items:center;outline:1px solid #d5eaff88}
+#printScale,#printTitle{position:absolute;bottom:19px;background:#113767;padding:5px 7px;border:1px solid #dcecffaa;right:18px}
+#printScale{left:18px;right:auto}
+#printScale i{display:inline-block;height:7px;border:1px solid currentColor;border-top:0;margin-right:5px}
+@media(max-width:1240px){#printTitle{display:none}}
+@media(max-width:1040px){#printScale{display:none}}
+@media(max-width:760px){.blueprint #card #printFrame{display:none}}
+
+
+:is(.greyscale,.blueprint) #triad g{stroke:#dae3ed}
+:is(.greyscale,.blueprint) #triad g[data-view] circle{fill:#dae3ed}
+:is(.greyscale,.blueprint) #triad text{fill:#172e47}
+.blueprint #inspPanel .kf-title{font-size:12px}
+.holo #inspBody .maker{display:block}
+.holo #inspBody .maker::before{content:none}
+.holo #tree .ti .thumb::before{filter:brightness(1.7)}
+@media(min-width:961px){
+ /* Keep the same WebGL viewport when changing paper. */
+ .blueprint .app:not(.installing){grid-template-areas:"top top" "view insp";grid-template-rows:var(--th) minmax(0,1fr)}
+ .blueprint .app > .statbar{grid-area:view;position:absolute;bottom:0;left:0;right:0}
+ .blueprint #card #printFrame{bottom:50px}
+ .blueprint #card #toolbar:has(#rowExplore:not([hidden])) .viewbar{bottom:71px}
+ .blueprint #card.inspecting #toolbar{inset:26px 26px auto}
+ .blueprint #card.inspecting .triad{top:calc(var(--bar-height) + 10px)}
+}

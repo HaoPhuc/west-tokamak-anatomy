@@ -142,8 +142,30 @@
       ]
     },
     {
-      "name": "workspace", "w": 1440, "h": 900, "reduced": true,
-      "steps": [{"jsFile":["common.js","settled.js"]},{"shot":"assembled"},{"jsFile":["common.js","workspace.js"]},{"shot":"workspace-pfu"}]
+      "name": "workspace",
+      "w": 1440,
+      "h": 900,
+      "reduced": true,
+      "steps": [
+        {
+          "jsFile": [
+            "common.js",
+            "settled.js"
+          ]
+        },
+        {
+          "shot": "assembled"
+        },
+        {
+          "jsFile": [
+            "common.js",
+            "workspace.js"
+          ]
+        },
+        {
+          "shot": "workspace-pfu"
+        }
+      ]
     },
     {
       "name": "motion",
@@ -172,6 +194,98 @@
         },
         {
           "shot": "west-sector"
+        }
+      ]
+    },
+    {
+      "name": "appearances",
+      "w": 1280,
+      "h": 800,
+      "reduced": true,
+      "steps": [
+        {
+          "jsFile": [
+            "common.js",
+            "themes.js"
+          ]
+        },
+        {
+          "js": "__app.setMode('full');__app.setTheme('lab');__app.homeView(true)"
+        },
+        {
+          "jsFile": [
+            "common.js",
+            "settled.js"
+          ]
+        },
+        {
+          "shot": "lab"
+        },
+        {
+          "js": "__app.setMode('full');__app.setTheme('greyscale');__app.homeView(true)"
+        },
+        {
+          "jsFile": [
+            "common.js",
+            "settled.js"
+          ]
+        },
+        {
+          "shot": "greyscale"
+        },
+        {
+          "js": "__app.setMode('full');__app.setTheme('blueprint');__app.homeView(true)"
+        },
+        {
+          "jsFile": [
+            "common.js",
+            "settled.js"
+          ]
+        },
+        {
+          "shot": "blueprint"
+        },
+        {
+          "js": "__app.setMode('full');__app.setTheme('dark');__app.homeView(true)"
+        },
+        {
+          "jsFile": [
+            "common.js",
+            "settled.js"
+          ]
+        },
+        {
+          "shot": "dark"
+        },
+        {
+          "js": "document.getElementById('bLook').click()"
+        },
+        {
+          "shot": "appearance"
+        }
+      ]
+    },
+    {
+      "name": "phone-appearance",
+      "w": 320,
+      "h": 640,
+      "dpr": 2,
+      "mobile": true,
+      "reduced": true,
+      "setup": "localStorage.setItem('anatomy-theme','blueprint')",
+      "hash": "#theme=dark&cut=0",
+      "steps": [
+        {
+          "jsFile": [
+            "common.js",
+            "settled.js"
+          ]
+        },
+        {
+          "js": "const b=document.getElementById('bLook');b.click();\n const items=[...document.querySelectorAll('#looks [data-look]')];\n return [(document.documentElement.dataset.theme==='dark'?'PASS':'FAIL')+' themed link overrides the saved look',\n (items.length===4&&items.every(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})?'PASS':'FAIL')+' all four mobile theme controls are tappable'];"
+        },
+        {
+          "shot": "phone-menu"
         }
       ]
     }

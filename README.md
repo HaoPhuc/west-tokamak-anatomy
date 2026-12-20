@@ -2,7 +2,7 @@
 
 An offline study model of WEST at CEA Cadarache, France. Open **index.html** in a WebGL-enabled browser, keeping the CSS files, `vendor/`, `data.js` and `machine.js` beside it. **WEST.html** contains the same viewer in one portable file. No package install, account, network or server is needed to explore. Published source links need internet access. Optional hand input loads MediaPipe on demand and uses your camera locally. Voice uses the browser speech service, which may send audio off-device. Both require explicit activation. Typed commands work offline.
 
-The workspace follows MinimaK SPM1 in its Colour theme. Start with the assembled machine. **Cutaway** opens the front. **Run guide** follows the heat path. **Divertor example** jumps directly to a plasma-facing unit. **Install** contains only illustrative reference views of the lower target and ports. **Documentation** downloads the tagged study reference as HTML.
+The workspace follows MinimaK SPM1 with Colour, Greyscale, Blueprint and Hologram. Choose an appearance from the cube menu. It is remembered locally and included in copied links. A link’s theme takes precedence over the stored choice. The material key is under Settings. Start with the assembled machine. **Cutaway** opens the front. **Run guide** follows the heat path. **Divertor example** jumps directly to a plasma-facing unit. **Install** contains only illustrative reference views of the lower target and ports. **Documentation** downloads the tagged study reference as HTML.
 
 Reference only. This schematic identifies subsystems. It cannot establish as-built dimensions, tolerances, operating limits, assembly steps or maintenance procedures.
 
@@ -55,7 +55,7 @@ Use Node 18 or newer and Chrome, Chromium or Edge. Run one suite at a time witho
 ```sh
 node checks/check-data.mjs data.js --cite-file index.html --release
 node checks/check.mjs . checks/smoke.json out/smoke
-node checks/gate/matrix.mjs --states "home;inspect:A.inspect('lower');apart:A.setApart(true);unit:A.setUnit(19)" --links "#part=lower&piece=sector-at-300&unit=19&sheets=cooling-tube;#part=ports&apart=1&step=2" > out/gate.json
+node checks/gate/matrix.mjs --themes lab,greyscale,blueprint,dark --states "home;inspect:A.inspect('lower');apart:A.setApart(true);unit:A.setUnit(19)" --links "#part=lower&piece=sector-at-300&unit=19&sheets=cooling-tube&theme=blueprint;#part=ports&apart=1&step=2&theme=dark" > out/gate.json
 node checks/check.mjs . out/gate.json out/gate
 node checks/check.mjs . checks/offline.json out/offline
 ```

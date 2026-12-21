@@ -22,7 +22,9 @@
 #pickRing{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #060e1eaa,inset 0 0 0 1px #060e1eaa,0 0 8px var(--hi-text)}
 #notice{bottom:15%;left:50%;transform:translateX(-50%)}
 #plasmaSwitch{padding:0 10px;border:0;border-radius:7px;background:none;color:var(--muted)}
-#plasmaSwitch[aria-checked=true]{color:#c6c5ff;background:#908bff16}
+#plasmaSwitch[aria-checked=true]{color:#ffb4d7;background:#f6509e22}
+:root.greyscale #plasmaSwitch[aria-checked=true]{color:#8e1551;background:#f6509e19}
+:root.blueprint #plasmaSwitch[aria-checked=true]{color:#eef4ff;background:#ffffff28}
 #card.inspecting #toolbar{display:flex;flex-direction:column;align-items:stretch;inset:16px 16px auto;gap:0;padding:7px 9px;background:#0d1015f5;border:1px solid #ffffff20;pointer-events:auto}
 #card.inspecting #tsRow{display:none}
 #card.inspecting .viewbar{position:absolute;top:6px;right:9px;left:auto;bottom:auto;margin:0;transform:none;display:flex}

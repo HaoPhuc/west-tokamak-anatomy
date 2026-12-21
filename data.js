@@ -22,7 +22,7 @@
   }
   part('plasma','Plasma','inside',1,'#e05a9e','Magnetic fields confine this hot, electrically charged gas. Particles leaving its edge follow field lines towards the divertor.',[
     ['Major radius','2.5 m','S1'],['Minor radius','0.5 m','S1'],['Typical elongation','1.5',s],['Typical triangularity','0.5',s],['Design current','1 MA','S1'],['Surface','Smooth D profile',a]
-  ],'The pink surface shows a nominal plasma boundary. The colour is illustrative and the model does not calculate field lines.','spec');
+  ],'The glow fills the nominal plasma boundary. Its colour and brightness are illustrative. The model does not calculate field lines.','spec');
   sheet('plasma','Plasma boundary',[['Aspect ratio','2.5 ÷ 0.5 = 5',d],['Drawn height','2 × 0.5 m × 1.5 = 1.5 m',d]],'Actual shapes vary with the discharge.');
   part('lower','Lower divertor','inside',12,'#405a75','Tungsten blocks intercept heat and particles below the plasma. Water flows through the centre of each plasma-facing unit (PFU) to carry heat away.',[
     ['Target','Phase 2, installed 2021',i],['Sectors','12 × 30°',s],['PFUs per sector','38',i],['Installed PFUs','456',i],['Blocks per PFU','35',i],['Total blocks','456 × 35 = 15,960',d],['Sector attachment drawing',null,u]

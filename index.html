@@ -337,7 +337,7 @@ const THEMES = {
 const SHIPPED=Object.keys(THEMES);
 const lookBtns=[...$('looks').querySelectorAll('[data-look]')];
 const themeName=()=>document.documentElement.dataset.theme;
-const TONES = {steel:'#d6d9df',steel2:'#939eaf',bolt:'#4a6078',copper:'#cc6637',bronze:'#ce8047',blue:'#637b96',gold:'#eca049',glass:'#5396af',graphite:'#364e69',arrayTile:'#60758b',tungsten:'#60758b',teal:'#34818e',plasma:'#817bff'};
+const TONES = {steel:'#d6d9df',steel2:'#939eaf',bolt:'#4a6078',copper:'#cc6637',bronze:'#ce8047',blue:'#637b96',gold:'#eca049',glass:'#5396af',graphite:'#364e69',arrayTile:'#60758b',tungsten:'#60758b',teal:'#34818e',plasma:'#f6509e'};
 
 // ---------- Materials: colour, ink (normals + lit state + id), ghost, glass ----------
 const VERT = /* glsl */`
@@ -490,7 +490,7 @@ function plasmaMaterial() {
   const { R, a, k, delta } = MachineGeometry.D.plasma;
   const profile = {
     uShape: { value: new THREE.Vector4(R, a, k, Math.asin(delta)) },
-    uStep: { value: a / 5 }, uBounds: { value: new THREE.Vector2(R + a, k * a) },
+    uStep: { value: a / 14 }, uBounds: { value: new THREE.Vector2(R + a, k * a) },
   };
   return new THREE.ShaderMaterial({
     uniforms: { ...U, ...profile, uLit: { value: 0 } },
@@ -532,34 +532,31 @@ function plasmaMaterial() {
       lo = max(lo, mid - span);
       hi = min(hi, mid + span);
     }
-    float light = 0.0, hue = 0.0;
-    for (int i = 0; i < 144; ++i) {
+    float light = 0.0, targetLight = 0.0;
+    for (int i = 0; i < 176; ++i) {
       float t = floor(lo) + float(i) + 0.5;
       if (t > hi) break;
       vec3 p = origin + vStep * t;
       float d = interior(p);
       if (d <= 0.0) continue;
-      // Illustrative variation in the discharge, not a measured profile.
-      float phi = atan(p.y, p.x), z = p.z / unit * 0.2;
-      float fold = sin(3.0 * phi + 1.7 * z) + 0.55 * sin(7.0 * phi - 2.4 * z);
-      float veil = sin(11.0 * phi + fold + 0.7 * sin(4.0 * z + phi));
-      float weight = smoothstep(0.0, 1.0, d) * (1.0 + 0.16 * veil);
+      // Illustrative emission from the cooler edge, strongest near the lower target.
+      float lower = smoothstep(0.55, 0.99, -p.z / uBounds.y);
+      float edge = smoothstep(0.0, 0.19, d) * (1.0 - smoothstep(0.17, 0.58, d));
+      float weight = edge * (0.68 + 1.34 * lower);
       light += weight;
-      hue += weight * sin(3.0 * phi + fold * 0.56 + 0.5 * veil + 0.45);
+      targetLight += weight * lower;
     }
-    float warmth = 0.52 + 0.47 * hue / max(0.001, light);
-    float depth = light * (0.15 + 0.025 * warmth);
-    float core = smoothstep(0.02, 1.45, depth);
-    vec3 blue = mix(vec3(0.085, 0.22, 0.96), vec3(0.32, 0.24, 0.90), warmth);
-    vec3 lilac = mix(vec3(0.35, 0.50, 1.0), vec3(0.82, 0.74, 1.0), warmth);
-    vec3 c = mix(blue, lilac, core);
-    float alpha = 1.0 - exp(-2.8 * depth);
+    float lowerShare = targetLight / max(light, 0.001);
+    float intensity = 1.0 - exp(-0.0039 * light * light);
+    vec3 c = mix(vec3(0.92, 0.075, 0.61), vec3(1.0, 0.27, 0.50), lowerShare);
+    c = mix(c, vec3(1.0, 0.88, 0.93), intensity * 0.85);
+    float alpha = 1.0 - exp(-0.141 * light);
     if (blueprint) {
       vec2 dotXY = mod(gl_FragCoord.xy / uDpr, 4.0) - 2.0;
-      alpha *= 1.0 - smoothstep(0.6 + core, 1.1 + core, length(dotXY));
+      alpha *= 1.0 - smoothstep(0.6 + intensity, 1.1 + intensity, length(dotXY));
       c = vec3(0.90, 0.94, 1.0);
     }
-    if (hologram) alpha *= 0.74;
+    if (hologram) c *= vec3(1.35, 0.69, 0.65);
     if (uLit > 0.2) c = mix(c, uLitC, uLit > 0.4 ? 0.55 : 0.30);
     else alpha *= 1.0 - uFocus;
     gl_FragColor = vec4(c, alpha);
@@ -788,7 +785,10 @@ void main() {
           glow+=texture2D(tColor,vUv+off*2.).rgb+texture2D(tColor,vUv+off*5.).rgb;
         }
         vec3 energy=paint.rgb+.018*glow;
-        c=workspaceAt(gl_FragCoord.xy/uDpr)*.94+vec3(.44,.62,.81)*(1.-exp(-energy*1.28));
+        // Keep the warm discharge distinct from the cool glass around it.
+        float rose = gas ? smoothstep(0.0, 0.50, paint.r - paint.g) : 0.0;
+        vec3 grade = mix(vec3(.44,.62,.81), vec3(1.0,.62,.72), rose);
+        c=workspaceAt(gl_FragCoord.xy/uDpr)*.94+grade*(1.-exp(-energy*1.28));
         c+=uInk*clamp(e,0.,1.)*.49;
         if(c0.b>.2)c=mix(c,uLitC,.63);
       }else{

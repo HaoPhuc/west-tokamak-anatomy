@@ -25,28 +25,10 @@
 #plasmaSwitch[aria-checked=true]{color:#ffb4d7;background:#f6509e22}
 :root.greyscale #plasmaSwitch[aria-checked=true]{color:#8e1551;background:#f6509e19}
 :root.blueprint #plasmaSwitch[aria-checked=true]{color:#eef4ff;background:#ffffff28}
-#card.inspecting #toolbar{display:flex;flex-direction:column;align-items:stretch;inset:16px 16px auto;gap:0;padding:7px 9px;background:#0d1015f5;border:1px solid #ffffff20;pointer-events:auto}
-#card.inspecting #tsRow{display:none}
-#card.inspecting .viewbar{position:absolute;top:6px;right:9px;left:auto;bottom:auto;margin:0;transform:none;display:flex}
-#card.inspecting .viewbar .lbl{display:none}
-#card.inspecting .triad{top:var(--bar-height,120px)}
-#card.inspecting #isobar {display:block;position:static;pointer-events:auto;font:500 13px/1.35 var(--sans);color:var(--ink)}
-#isobar .isorow,#isobar .grp,#isobar label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#isobar .isorow{min-height:36px}
-#isobar .grp{gap:0;border:1px solid var(--edge);border-radius:8px;overflow:hidden}
-#isobar .grp button{background:transparent;border:0}
-#isobar .grp label{padding-right:7px}
-#isobar input{width:80px;accent-color:var(--hi)}
-#isoName{margin:0 8px 0 4px;font-size:14px}
-#isobar .divider{height:1px;flex-basis:100%;background:var(--edge)}
-#stepCap{margin:6px 0 0;color:var(--muted)}
-#isobar button,#unitNum,#dialog button,#inspBody button:not(.term),#bLegend{background:#ffffff0b;border:1px solid var(--edge);color:var(--ink);font:500 13px/1.25 var(--sans);border-radius:7px;padding:7px 11px;cursor:pointer}
+#unitNum,#dialog button,#inspBody button:not(.term),#bLegend{background:#ffffff0b;border:1px solid var(--edge);color:var(--ink);font:500 13px/1.25 var(--sans);border-radius:7px;padding:7px 11px;cursor:pointer}
 #unitNum{background:#1b222c}
-#isobar button[aria-pressed=true],#record .made[aria-pressed=true]{color:var(--hi-text);background:#1c2330}
-#isobar button[aria-pressed=true]::before{content:'✓ '}
-#isobar #bDone,#dialog .primary,#inspBody .primary{background:var(--hi);color:#15110c;border:0;font-weight:600}
-#isobar #bDone{margin-left:auto;padding-inline:16px}
-#isobar button:hover,#inspBody button:not(.term):hover,#dialog button:hover{border-color:var(--hi);filter:brightness(1.2)}
+#record .made[aria-pressed=true]{color:var(--hi-text);background:#1c2330}
+#dialog .primary,#inspBody .primary{background:var(--hi);color:#15110c;border:0;font-weight:600}
 #inspBody .rhead>button:first-child{background:none;color:var(--hi-text);border:0;padding-left:0}
 #inspBody .part-tile{display:flex;align-items:center;gap:12px;background:linear-gradient(110deg,#191f29,#11151d);border:1px solid var(--edge);border-radius:12px;padding:12px;margin:6px 0 14px}
 #record .part-tile h2{margin:0;outline:none}
@@ -58,9 +40,7 @@
 #record .made .num{color:var(--muted)}
 #record .primary,#dialog .primary{margin:0 6px 10px 0}
 #record .sourceNote{font:400 13px/1.45 var(--sans);color:var(--muted)}
-#record .sheet{background:#191f29;border:1px solid var(--edge);border-radius:10px;padding:10px;margin-bottom:12px}
-#record .sheet.hot{border-color:var(--hi)}
-#record .sheet header,dialog header{display:flex;align-items:center;justify-content:space-between;font-weight:650}
+dialog header{display:flex;align-items:center;justify-content:space-between;font-weight:650}
 #record table,#dialog table{width:100%;font-size:13px;border-collapse:collapse;line-height:1.45}
 :is(#record,#dialog) td{padding:8px 0;border-bottom:1px solid var(--edge);vertical-align:top}
 :is(#record,#dialog) td:first-child{width:43%;padding-right:10px;color:var(--muted)}
@@ -78,31 +58,10 @@
 #dialog h3{margin:18px 0 6px}
 #dialog p{margin:0 0 15px}
 .large{--ui-scale:1.15}
-#card .phoneSpread,#record .phoneSpread{display:none}
-@container (max-width:740px){
- #card.inspecting .viewbar{display:none}
-}
-@media (max-width:1100px){
- #card.inspecting #toolbar{inset:8px 8px auto}
- #card.inspecting .viewbar{display:none}
-}
 @media (pointer:coarse){
  #card button,#card select,#card input,#inspPanel :is(button,input,select,a),#dialog :is(button,a),#inspPanel .caret{min-height:44px}
  #inspPanel .caret,#inspPanel a{align-items:center;display:inline-flex}
- #isobar .isorow{gap:3px}
- #isobar button{padding:4px 8px}
 }
-@media(max-width:660px){
- #isoName{display:none}
- #isobar .divider{display:none}
- #card.inspecting .triad{display:none}
- #isobar #apartWrap{display:none}
- #record .phoneSpread{display:flex;gap:8px}
- #card.inspecting #toolbar{padding:4px}
- #stepCap{font-size:12px;max-height:52px;overflow:auto}
- #record .sheet{scroll-margin:10px}
-}
-
 
 [data-theme=lab] :is(#tree .ti,.rec-head) .thumb::before{background-size:contain;background-position:center;background-repeat:no-repeat}
 #inspPanel details:not([open]) .machine-intro{display:none!important}
@@ -116,7 +75,6 @@
 @media(min-width:961px){#inspPanel #inspBody:not(:has(.overview-info)){flex:1;min-height:0;overflow-y:auto}}
 @media(max-width:960px){#inspPanel #inspBody:not(:has(.overview-info)){overflow:visible}}
 
-#record.no-sheets :is(.sheet,#preview){display:none}
 #record .facts-row{display:flex;flex-wrap:wrap;gap:12px;padding:14px 0;margin:13px 0;border-block:1px solid var(--edge)}
 #record .facts-row div{flex:1;min-width:88px}
 #record .facts-row strong{font:600 16px/1.3 var(--sans);color:var(--hi-text)}
@@ -127,20 +85,11 @@
 @media(pointer:coarse){
  .workbench .top .ts-tabs > :is(button,a),#card #plasmaSwitch,#inspPanel #record .made{min-height:44px!important}
 }
-@media(max-width:660px){
- #card #isobar .isorow{gap:4px}
- #card #isobar button{font-size:12px;padding:4px 7px}
- #card #isobar .isorow>button:has(+ #bDone){display:none}
-}
-
 
 @media (max-width:350px){
  .workbench .top .brand h1{font-size:17px}
  .workbench .top .brand .coil-mark{width:26px}
  .workbench .top .brand{gap:4px}
- #card #isobar .isorow{justify-content:center}
- #card #isobar #bDone{margin-left:0}
- #card #unitNav{flex-basis:100%;justify-content:center}
 }
 #inspPanel .part-no{line-height:1.35}
 #card #toolbar #plasmaSwitch{cursor:pointer}
@@ -178,7 +127,6 @@
 @media(max-width:1040px){#printScale{display:none}}
 @media(max-width:760px){.blueprint #card #printFrame{display:none}}
 
-
 :is(.greyscale,.blueprint) #triad g{stroke:#dae3ed}
 :is(.greyscale,.blueprint) #triad g[data-view] circle{fill:#dae3ed}
 :is(.greyscale,.blueprint) #triad text{fill:#172e47}
@@ -193,5 +141,115 @@
  .blueprint #card #printFrame{bottom:50px}
  .blueprint #card #toolbar:has(#rowExplore:not([hidden])) .viewbar{bottom:71px}
  .blueprint #card.inspecting #toolbar{inset:26px 26px auto}
- .blueprint #card.inspecting .triad{top:calc(var(--bar-height) + 10px)}
 }
+
+/* Inspection, sheets, Install and the Lawson chart: the shared feature set. */
+#card{--tools-inset:16px;--tools-bottom:80px}
+#card.inspecting #isobar:not(.compact){top:var(--bar-height);max-width:none}
+#card.inspecting .triad{top:var(--bar-height)}
+#card.inspecting #sheets:not(.dock){top:calc(var(--bar-height) + 77px);bottom:14px;width:min(42%,276px)}
+#card.inspecting #toolbar .viewbar{margin-left:auto}
+#card.inspecting #toolbar .navcluster{position:static;transform:none}
+#card.inspecting #toolbar .navcluster .mb{padding:0}
+#card.inspecting #toolbar .navcluster #viewMenu{top:100%;bottom:auto}
+#card.inspecting #toolbar #gPiece{flex-wrap:wrap}
+#isobar .stepcap .chip{font-style:italic;color:var(--muted)}
+#card.compact #toolbar{display:none}
+#card.compact #isobar{display:flex;inset:8px 8px auto;width:auto;z-index:8;max-width:none}
+#card.compact #isobar .isomore{background:var(--card);max-height:230px;overflow:auto}
+#card.compact #isoLabel{font-size:13px}
+#card.compact .triad{top:var(--compact-top,72px)}
+#sheets.dock{height:30%;top:auto;bottom:0;left:0;right:0;width:100%;max-height:75%;background:var(--card)}
+#sheets.dock.up{height:68%}
+#card.sheet-up .triad{visibility:hidden}
+#sheets.dock.up #bSheetUp svg{transform:rotate(180deg)}
+#sheets.dock:has(#sheetsHead[hidden]){display:none}
+#sheets.dock .sheets-body{min-height:0;flex:1}
+#sheets.dock .sheets-list{flex:1}
+#sheets.dock .eyebrow{display:none}
+#sheets.dock #dockStep{display:flex;align-items:center}
+#sheetsHead{pointer-events:auto}
+#sheets #preview{pointer-events:none;overflow:auto;max-height:65%}
+#sheets #preview:empty{display:none}
+#hud .screen{background:var(--card);color:var(--ink);font:400 13px/1.45 var(--sans)}
+:is(.blueprint,.holo) #hud .screen :is(.bar,.ttl,.line2,.from){font-size:12px}
+#hud .screen .sourceNote{display:block;color:var(--muted);margin-top:8px}
+#hud .screen .size-handle{position:absolute;bottom:1px;right:1px;cursor:ew-resize;touch-action:none;width:22px;text-align:right;color:var(--muted)}
+#hud .screen table{border-collapse:collapse;font-size:12px;width:100%}
+#hud .screen td{padding:5px 0;border-bottom:1px solid var(--edge);vertical-align:top}
+#hud .screen td:first-child{width:42%;padding-right:7px;color:var(--muted)}
+#hud .screen .chip{display:block;font-size:11px;color:var(--hi-text);background:transparent;padding:0}
+#record .made[aria-pressed=true]{color:var(--hi-text)}
+#inspBody .ref,#inspBody a{color:var(--hi-text)}
+.inst-j{overflow-wrap:anywhere}
+#instDoc .tw{overflow-x:auto}
+#instDoc [data-kit] table{min-width:655px}
+#instDoc [data-kit] th:first-child{width:15%}
+#instDoc [data-kit] :is(th,td):nth-child(3){width:44%;overflow-wrap:break-word}
+#instDoc [data-kit] td:last-child{white-space:nowrap}
+#card #rowPart :is(.shape-basis,.slide,.slide output),#card #stepCap .chip,#hud .screen :is(.sourceNote,.chip,.size-handle){font-size:12px}
+#card #inspectReadout,#card #miniScale{display:none}
+#card.compact:not(.docked) :is(#inspectReadout,#miniScale){display:block;position:absolute;bottom:12px;right:12px;border:1px solid var(--edge);background:var(--card);border-radius:7px;color:var(--ink);font:500 12px var(--mono);padding:5px 8px;pointer-events:none}
+#card.compact:not(.docked) #miniScale{right:auto;left:12px}
+#miniScale::before{display:inline-block;content:'';width:var(--length);height:5px;border:1px solid currentColor;border-top:none;margin-right:6px}
+#card.compact .triad{width:52px;height:52px}
+#card.compact #bMore{display:flex;align-items:center;justify-content:center}
+#card.compact #bMore svg{width:16px;height:16px}
+#card.compact #isoMore{z-index:10}
+#card.compact #isobar .step button{margin-left:0}
+#card.compact #isobar .step button+button{border-left:0}
+#loupe canvas{position:static;width:132px;height:132px}
+#loupe span{white-space:normal;min-width:120px;max-width:170px}
+#card.compact #isobar .stepcap{flex-basis:100%}
+#instDoc .mono{white-space:normal}
+#card #bTurn:not([hidden]){color:var(--hi-text)}
+@media print{
+ @page{background:white}
+ html.inst-open,html.inst-open body{color-scheme:light!important;background-color:white!important}
+}
+@media(max-width:660px){
+ #card.compact #isobar{gap:4px;padding:4px}
+ #card.compact #isobar button{font-size:12px;padding:4px 7px;min-height:32px}
+ #card.compact #isobar .step button{min-width:26px}
+ #card.compact #isobar #stepCap{max-height:80px;overflow:auto}
+}
+
+@media(pointer:coarse){
+ #card.compact #isobar button,#inspPanel #kfRefs .ref,#inspBody a,#inspPanel .caret{min-height:44px}
+ #inspPanel #kfRefs .ref,#inspBody a,#inspPanel .caret{display:inline-flex;align-items:center}
+}
+
+/* Lawson chart */
+#inspBody .lawson{display:block;width:100%;height:auto;margin:2px 0 12px;font:500 12px/1 var(--sans);fill:var(--muted);overflow:visible}
+#inspBody .lawson .grid{stroke:var(--edge);stroke-width:1}
+#inspBody .lawson .curve{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:5 4;opacity:.75}
+#inspBody .lawson .pt{fill:var(--card,#141922);stroke:var(--muted);stroke-width:1.6}
+#inspBody .lawson .pt.own{fill:var(--hi);stroke:var(--ink);stroke-width:1.4}
+#inspBody .lawson text{fill:var(--muted)}
+#inspBody .lawson text.own{fill:var(--ink);font-weight:650}
+#inspBody .axis-note{margin:0 0 2px;color:var(--muted);font-size:12px}
+#inspBody a.ref{color:var(--hi-text);font-size:12px;text-decoration:none}
+#inspBody :is(.lawson,.axis-note)~table{width:100%;font-size:13px;border-collapse:collapse;line-height:1.45}
+#inspBody :is(.lawson,.axis-note)~table td{padding:8px 0;border-bottom:1px solid var(--edge);vertical-align:top}
+#inspBody :is(.lawson,.axis-note)~table td:first-child{width:46%;padding-right:10px;color:var(--muted)}
+#inspBody :is(.lawson,.axis-note)~table .chip{display:inline-block;background:var(--chip);padding:2px 5px;color:var(--hi-text);font:450 12px/1.4 var(--sans);margin:2px 3px;border-radius:4px}
+#inspPanel .tabs [role=tab]{white-space:nowrap}
+#inspPanel .tabs[role=tablist]{flex-wrap:nowrap;gap:12px}
+#inspPanel .tabs [role=tab]{font-size:13px;gap:6px}
+#inspBody table td a.chip.src{display:inline-flex!important;align-items:center;vertical-align:middle}
+/* Three or four tabs share one row. Icons go first, then size, so no label is cut. */
+#inspPanel .tabs button[role=tab]{flex:none}
+@media(max-width:1500px){#inspPanel .tabs [role=tab] svg{display:none}}
+@media(max-width:1430px){#inspPanel .tabs[role=tablist]:has(#tPart:not([hidden])){gap:7px}
+ #inspPanel .tabs:has(#tPart:not([hidden])) button[role=tab]{font-size:12px;letter-spacing:-.03em;padding-inline:0}}
+/* Install tables: the gap label wraps instead of leaving the table. */
+#install .await{white-space:normal}
+@media(max-width:1100px){#install .tw td,#install .tw th{padding-inline:6px}}
+@media(max-width:600px){#install .is-sheet .tw{font-size:12px}#install .tw :is(td,th){padding-inline:4px}}
+
+#sheets.dock #dockStep[hidden],#card #sheetsHead [hidden]{display:none!important}
+#gShow button[aria-pressed=true],#gApart button[aria-pressed=true]{color:var(--hi-text)}
+#instDoc ol{margin:4px 0 10px;padding-left:1.4em}
+#install .await{color:var(--hi-text)}
+#instDoc .tw:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#inspBody [data-lawson=none]{border-left:3px solid var(--hi);padding-left:10px}

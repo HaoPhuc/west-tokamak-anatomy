@@ -55,10 +55,11 @@ const ln = document.getElementById('leader');
 ok(ln.getAttribute('visibility') === 'visible', 'a kept sheet gets one leader line once the view is still');
 const end = [+ln.getAttribute('x2'), +ln.getAttribute('y2')], hit = A.pickAt(end[0], end[1]);
 ok(hit && hit.sub === '12 bolts', `the leader ends on the sub-part itself (${hit ? hit.sub : 'nothing'})`);
-// The record's title and the kept sheet's header are both in view after the panel scrolled to the sheet.
+// The record's title stays in view, and the kept sheet stands over the model beside it.
 const pr = document.getElementById('inspBody').getBoundingClientRect(), vis = { left: pr.left, right: pr.right, top: Math.max(pr.top, 0), bottom: Math.min(pr.bottom, innerHeight) };
 const h2 = document.querySelector('#record h2').getBoundingClientRect(), sh = document.querySelector('.sheet header').getBoundingClientRect();
-ok(inside(h2, vis, 1) && inside(sh, vis, 1) && sh.top >= h2.bottom, `the title ${fmt(h2)} and the sheet's header ${fmt(sh)} are in view, not under each other`);
+const st = document.getElementById('stage').getBoundingClientRect();
+ok(inside(h2, vis, 1) && inside(sh, st, 1) && !meets(h2, sh), `the title ${fmt(h2)} and the sheet's header ${fmt(sh)} are in view, not under each other`);
 // Sheets come from SUBMAP; '*|Gasket' serves any part with a gasket.
 ok(A.sheetKey('ports', 'Gasket') === 'gasket' && !!A.sheetKey('ports', '12 nuts'), 'sub-parts find their sheets through SUBMAP');
 const rec = document.getElementById('record').textContent;

@@ -7,7 +7,8 @@
     ['Test units','Results of high heat flux qualification tests of W monoblock components for WEST','IPP / CEA','https://pure.mpg.de/rest/items/item_2504053/component/file_2603380/content#page=2','2018-03-02','Approximate dimensions of six qualification units. Use the later installation report for quantities.'],
     ['TF magnet','Large superconducting magnet systems, Tore Supra','CERN','https://cds.cern.ch/record/1507630/files/CERN-2014-005.pdf#page=585','2014','Inherited winding packs, circular geometry, support cases and helium bath.'],
     ['Original machine','Tore Supra meridian cross-section, fig. 1','IAEA','https://nucleus.iaea.org/sites/fusion-portal/Shared%20Documents/PDF_FEC/FEC1988-Volume%201.pdf#page=37','1988 conference','Location of the vacuum boundary, viewing ports, shields and magnet system before conversion.'],
-    ['WEST overview','Presentation of WEST','CEA / IRFM','https://irfm.cea.fr/en/presentation-of-west/','Undated','Conversion from Tore Supra and the role of the divertor.']
+    ['WEST overview','Presentation of WEST','CEA / IRFM','https://irfm.cea.fr/en/presentation-of-west/','Undated','Conversion from Tore Supra and the role of the divertor.'],
+    ['Triple products','Progress toward fusion energy breakeven and ignition as measured against the Lawson criterion','S. E. Wurzel and S. C. Hsu','https://arxiv.org/abs/2105.10954','2022','Published triple products of other machines, table VI. WEST is not in the table.']
   ];
   const SOURCES=sources.map(([short,title,who,url,date,gives],i)=>({id:'S'+(i+1),short,title,who,url,date,gives,accessed:'2026-12-19'}));
   const GROUPS=[{id:'inside',name:'Plasma and exhaust'},{id:'field',name:'Magnetic system'},{id:'boundary',name:'Vessel and heating'}];
@@ -105,5 +106,28 @@
     ['Pumps, pipes, diagnostics, ECRH and protection panels','Service routing and port assignments are outside this model.',s],
     ['Embedded sensors and sector fixings','Installation details are unavailable in the selected references.',i]
   ];
-  root.MACHINE_DOCS={SOURCES,GROUPS,PARTS,JOINS,ORDER,SUBMAP,SUBDOCS,GLOSSARY,NOT_DRAWN};
+  // Reference points only. WEST is not in the table, so it is not plotted.
+  const LAWSON={
+    lead:'A power plant needs hot, dense plasma that keeps its heat. The triple product combines the three in one number.',
+    none:'WEST has no point on this chart. No source opened here gives its triple product.',
+    t:[1,100],n:[1e18,1e23],
+    curve:{name:'Ignition line, D-T',label:['D-T ignition',17,1.35e22],what:'Our own calculation. Lowest at 3.0 × 10²¹ near 14 keV',tag:d,points:[[4.6,3.64e22],[5,1.64e22],[6,7.55e21],[7,5.26e21],[8,4.24e21],[10,3.35e21],[12,3.04e21],[14,2.95e21],[17,3.04e21],[20,3.28e21],[25,3.9e21],[30,4.74e21],[40,7.03e21],[50,1.02e22],[70,1.94e22],[100,4.22e22]]},
+    points:[
+      {name:'EAST',what:'2017, tokamak',t:2.1,n:9.6e18,tag:'S8',kind:'ref'},
+      {name:'W7-X',what:'2017, stellarator',t:3.5,n:6.2e19,tag:'S8',kind:'ref'},
+      {name:'JET',what:'1991, tokamak',t:18.6,n:6.1e20,tag:'S8',kind:'ref',at:[-9,4,'end']},
+      {name:'TFTR',what:'1995, tokamak',t:43,n:7.9e20,tag:'S8',kind:'ref',at:[0,16,'middle']}],
+    notes:[['WEST tests a tungsten divertor under long heat loads. It was not built to reach ignition.',['S7']]]
+  };
+  // The Install view reads ORDER and JOINS. Only the text and the open questions live here.
+  const INSTALL={
+    machine:'WEST',status:'Reference only',rev:'Study R1',date:'2026-12-24',config:'WEST study model',
+    note:'The joints and the order of the steps are illustrative. Quantities count what is drawn. No installation procedure was found in the sources opened here.',
+    gaps:{
+      any:[['Fasteners','Size, grade, number and torque'],['Lifting','Weight, lifting points and clearances'],['Procedure','Approved sequence and acceptance criteria']],
+      ports:[['Seal','Seal type, material and replacement rule'],['Fasteners','Thread, grade and torque'],['Acceptance','Leak test and limit']],
+      lower:[['Fasteners','Size, grade, number and torque'],['Cooling','Water connections and leak test'],['Procedure','Approved sequence and acceptance criteria']]
+    }
+  };
+  root.MACHINE_DOCS={SOURCES,GROUPS,PARTS,JOINS,ORDER,SUBMAP,SUBDOCS,GLOSSARY,NOT_DRAWN,LAWSON,INSTALL};
 })(globalThis);

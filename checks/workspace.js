@@ -22,9 +22,16 @@ ok(A.goal.el===0&&A.goal.az===-90,'camera dock sets a front view');
 click('bHome');click('bPanels');await settle();
 ok(!by('openInsp').hidden,'inspector can be folded and reopened');
 click('openInsp');click('tsInstall');
-ok(by('dialog').open && by('contents').textContent.includes('illustrative'),'Install opens a study reference');
-click('closeDialog');click('tRun');by('inspBody').querySelectorAll('button.primary')[3].click();await settle();
+ok(!by('install').hidden&&!by('dialog').open&&by('install').textContent.includes('illustrative')&&by('install').textContent.includes('Awaiting owner data'),'Install opens in the study area and shows its gaps');
+for(const id of [...A.install.pick]){
+ A.openJoint(id);const c=by('instDoc').querySelector('[data-joint]');
+ ok(c?.dataset.joint===id&&c.querySelectorAll('ol li').length>0&&/Awaiting owner data/.test(c.textContent),'Install sheet '+id+' lists its steps and gaps');
+}
+click('instKit');await settle();const kit=A.linkOf();A.closeInstall();await settle();A.applyLink(kit);await settle();
+ok(A.install.open&&kit.startsWith('#install='),'a link reopens Install');
+by('tsExplore').click();await settle();ok(!A.install.open&&by('install').hidden,'Study returns to the model');
+click('tRun');by('inspBody').querySelectorAll('button.primary')[3].click();await settle();
 ok(A.iso.part==='lower' && A.iso.unit===19 && by('record').isConnected,'Run guide reaches the PFU section');
 click('bSheets');A.keep('Cooling tube');await settle();
-ok(document.querySelector('#record .sheet')?.offsetWidth>0,'keeping a sheet brings the sheet back into view');
+ok(document.querySelector('#hud .sheet')?.offsetWidth>0,'keeping a sheet brings the sheet back into view');
 return out;

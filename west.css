@@ -253,3 +253,20 @@ dialog header{display:flex;align-items:center;justify-content:space-between;font
 #install .await{color:var(--hi-text)}
 #instDoc .tw:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 #inspBody [data-lawson=none]{border-left:3px solid var(--hi);padding-left:10px}
+
+#bOuterVessel[aria-pressed=true] .slash{display:none}
+#bOuterVessel .slash{stroke-width:2}
+#bOuterVessel[aria-pressed=mixed] .slash{stroke-dasharray:3 2}
+#toolbar #rowExplore #bOuterVessel .lbl{white-space:nowrap}
+@media(max-width:420px){
+ #toolbar #rowExplore #bOuterVessel{padding-inline:5px;gap:4px}
+ #toolbar #rowExplore:has(#bOuterVessel:not([hidden])) #bCut .lbl{display:none}
+}
+
+/* Shared fixes: 12 px is the smallest text in Explode and Install, and on a phone the Spread slider has a row of its own. */
+#toolbar .slide,#toolbar .slide output{font-size:12px}
+#install :is(small,span,td,th,dd,.chip){font-size:max(12px,1em)}
+@media(max-width:660px){
+ #toolbar #rowExplore #spreadWrap:not([hidden]){flex:1 0 100%;height:auto;min-height:62px;margin:4px 0 0;padding:4px 6px 0;border-left:0}
+ #toolbar #rowExplore #spreadWrap input{width:100%}
+}

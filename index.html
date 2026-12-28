@@ -85,7 +85,11 @@ applyLookClass(initialLook());
         <div class="ts-g"><div class="ts-c">
           <button type="button" id="bExplode" class="toggle tb" aria-pressed="false" title="Show the exploded diagram (E)"><svg viewBox="0 0 16 16"><path d="M8 1.2v3.2M6.4 2.8 8 1.2l1.6 1.6M8 14.8v-3.2M6.4 13.2 8 14.8l1.6-1.6M1.2 8h3.2M2.8 6.4 1.2 8l1.6 1.6M14.8 8h-3.2M13.2 6.4 14.8 8l-1.6 1.6"/><rect x="6" y="6" width="4" height="4" rx=".6"/></svg><span class="lbl">Explode</span><span class="ind" aria-hidden="true"></span></button>
           <button type="button" id="bCut" aria-label="Cutaway" class="toggle tb" aria-pressed="false" title="Open the front of the assembly to show the plasma (C)"><svg viewBox="0 0 16 16"><path d="M2.5 5.5 8 2.5l5.5 3v5L8 13.5l-5.5-3z"/><path d="M2.5 5.5 8 8.5l5.5-3M8 8.5v5"/></svg><span class="lbl">Cutaway</span><span class="ind" aria-hidden="true"></span></button>
-        <button id="plasmaSwitch" role="switch" aria-checked="true" aria-label="Show plasma" title="Show or hide plasma (P)">Plasma<i></i></button>
+          <button type="button" class="tb" id="bOuterVessel" aria-pressed="true" aria-keyshortcuts="H" hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5Z"/><circle cx="8" cy="8" r="2.2"/><path class="slash" d="M2 2l12 12"/></svg>
+            <span class="lbl"></span>
+          </button>
+          <button id="plasmaSwitch" role="switch" aria-checked="true" aria-label="Show plasma" title="Show or hide plasma (P)">Plasma<i></i></button>
           <label class="slide" id="spreadWrap" hidden title="Spacing in the exploded diagram ([ and ])"><span class="sl-head">Spread <output id="oSpread">1.0×</output></span><input type="range" id="sSpread" min="0.4" max="2.5" step="0.05" value="1" aria-label="Explode distance"></label>
         </div><small>Diagram</small></div>
       </div>
@@ -313,6 +317,7 @@ function showDialog(sources){
  }else{
  for(const [title,desc] of [
  ['Explore','Drag or use arrow keys to orbit. Shift-drag or right-drag to pan. Scroll, pinch or press + and − to zoom. Press 0 to reset the view. On a touch screen, hold a finger still for a 3× magnifier.'],
+ ...(vessel ? [[vessel.label, 'Press H or use the eye beside Cutaway to hide or restore '+vessel.names+' without moving the camera.']] : []),
  ['Choose a component','Press / to search. Select to read the record. Use the Plasma switch in Cutaway to expose the lower target. Double-click, press I or use the arrow in the list to inspect. On a phone scroll down to the record and tap Diagram to return.'],
  ['Separate the parts','E toggles the exploded view. In inspection use comma and period to cycle pieces and G for the ghost. Press T for a breakdown where available. Use [ and ] to adjust spread.'],
  ['Inside the lower divertor','Inspect a sector and choose Inside a PFU. The partial section exposes the tube, copper and twisted tape. The bonded structure stays together.'],
@@ -925,7 +930,7 @@ function insets() {
 }
 function shownMesh(m){
  const pc=m.userData.piece,mode=m.userData.mode,id=m.userData.part;
- if(!iso.part && hiddenParts.has(id))return false;
+ if(hiddenParts.has(id) && iso.part!==id)return false;
  if(iso.unit&&id!=='lower')return false;
  if (iso.unit && id==='lower') return iso.focus===pc && mode==='unit';
  if(mode==='unit') return false;
@@ -935,9 +940,9 @@ function shownMesh(m){
 }
 // Project the actual mesh vertices and instance bounds. A rotated world box
 // would waste almost half the available space for a round machine.
-function bounds(list,at=goal,sub=null){
+function bounds(list,at=goal,sub=null,each=null){
  const {right,up,dir}=basis(at.az,at.el), out=new THREE.Box3(),q=new V3(),v=new V3(),matrix=new THREE.Matrix4();
- const point=(p)=>out.expandByPoint(q.set(p.dot(right),p.dot(up),p.dot(dir)));
+ const point=(p)=>{out.expandByPoint(q.set(p.dot(right),p.dot(up),p.dot(dir)));if(each)each(q)};
  for(const pc of list)for(const m of pc.children){
    if(!shownMesh(m)||sub&&m.userData.sub!==sub)continue;
    const o=pieceGoal(pc).addScaledVector(m.userData.ex,iso.apartSpread*subOff(pc,m.userData.sub));
@@ -957,9 +962,22 @@ function frameParts(list,pad,sub=null){
  const {right,up,dir}=basis(goal.az,goal.el),b=bounds(list,goal,sub),ins=insets();
  const size=b.getSize(new V3()),c=b.getCenter(new V3());
  if(b.isEmpty())return;
- goal.zoom=clamp(2*fit.half/(pad*Math.max(size.x/Math.max(W-ins.r-4,40),size.y/Math.max(H-ins.t-ins.b,40))*H),ZMIN,ZMAX);
- const scale=H*goal.zoom/(2*fit.half);
- goal.target.copy(right).multiplyScalar(c.x+ins.r/(2*scale)).addScaledVector(up,c.y+(ins.t-ins.b)/(2*scale)).addScaledVector(dir,c.z);
+ const zoomIn=(i)=>clamp(2*fit.half/(pad*Math.max(size.x/Math.max(W-i.r-4,40),size.y/Math.max(H-i.t-i.b,40))*H),ZMIN,ZMAX);
+ const place=(i)=>{
+  goal.zoom=zoomIn(i);const scale=H*goal.zoom/(2*fit.half);
+  goal.target.copy(right).multiplyScalar(c.x+i.r/(2*scale)).addScaledVector(up,c.y+(i.t-i.b)/(2*scale)).addScaledVector(dir,c.z);
+  return scale;
+ };
+ const scale=place(ins);
+ // A small screen has no spare corner. A part that would lie under the axis marker gets the room beside it or below it, whichever leaves the part larger.
+ const mark=$('triad').getBoundingClientRect();
+ if(!iso.part||!narrow()||!mark.width||getComputedStyle($('triad')).visibility==='hidden')return;
+ const box=stage.getBoundingClientRect(),mx=mark.left+mark.width/2-box.left,my=mark.top+mark.height/2-box.top,near=mark.width/2+8;
+ const tx=goal.target.dot(right),ty=goal.target.dot(up);let under=false;
+ bounds(list,goal,sub,(q)=>{if(!under&&Math.hypot(W/2+(q.x-tx)*scale-mx,H/2-(q.y-ty)*scale-my)<near)under=true});
+ if(!under)return;
+ const beside={...ins,r:Math.max(ins.r,box.right-mark.left+4)},below={...ins,t:Math.max(ins.t,mark.bottom-box.top+4)};
+ place(zoomIn(beside)>=zoomIn(below)?beside:below);
 }
 function projectedRect(id){
  const list=iso.focus?.userData.part===id?[iso.focus]:piecesOf.get(id);
@@ -1462,19 +1480,52 @@ function thumb(p){
  span.style.setProperty('--p-greyscale','var(--p-dark)');
  return span;
 }
+// Use only the configured enclosure. Never infer a vessel from names or a whole group.
+function resolveVessel(config) {
+  if (config === undefined && partById.has('outerVessel')) config = { parts: ['outerVessel'] };
+  if (!Array.isArray(config?.parts) || !config.parts.length) return null;
+  const parts = [...new Set(config.parts)].map(id => partById.get(id));
+  if (parts.some(p => !p || !piecesOf.get(p.id)?.length)) return null;
+  return { parts, label: config.label || 'Outer vessel', names: parts.map(p => p.name).join(', ') };
+}
+const vessel = resolveVessel(DOCS.VESSEL_VIEW);
+const vesselButton = $('bOuterVessel');
+function setVisibility(parts, show) {
+  for (const p of parts) {
+    if (show) hiddenParts.delete(p.id);
+    else hiddenParts.add(p.id);
+  }
+  state.hover = null;
+  if (hiddenParts.has(state.select)) select(null);
+  else { refreshLit(); renderList(); }
+}
+function syncVessel() {
+  if (!vessel) return;
+  const n = vessel.parts.filter(p => !hiddenParts.has(p.id)).length;
+  vesselButton.setAttribute('aria-pressed', n === 0 ? 'false' : n === vessel.parts.length ? 'true' : 'mixed');
+  vesselButton.title = (n ? 'Hide ' : 'Show ') + vessel.names + ' (H)';
+}
+if (vessel) {
+  vesselButton.hidden = false;
+  vesselButton.querySelector('.lbl').textContent = vessel.label;
+  vesselButton.onclick = () => {
+    const show = vessel.parts.every(p => hiddenParts.has(p.id));
+    setVisibility(vessel.parts, show);
+    announce(vessel.names + (show ? ' shown' : ' hidden'));
+  };
+}
 function eye(parts,name){
  const b=el('button','eye'),visible=parts.some(p=>!hiddenParts.has(p.id));
  b.innerHTML='<svg viewBox="0 0 16 16"><path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8z"></path><circle cx="8" cy="8" r="2"></circle></svg>'; b.setAttribute('aria-label',(visible?'Hide ':'Show ')+name);
  b.setAttribute('aria-pressed',String(visible));
  b.onclick=e=>{
   e.stopPropagation();
-  for(const p of parts)if(visible)hiddenParts.add(p.id);else hiddenParts.delete(p.id);
-  if(hiddenParts.has(state.select))select(null);
-  state.hover=null;refreshLit();renderList();dirty=true;
+  setVisibility(parts,!visible);
  };
  return b;
 }
 function renderList(){
+ syncVessel();
  const q=$('search').value.trim().toLowerCase(),list=$('list'),filter=$('compFilter').value;
  list.replaceChildren();
  for(const g of DOCS.GROUPS){
@@ -1700,7 +1751,7 @@ function setupInput(){
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   const input=el('input');input.type='search';input.placeholder='Inspect lower divertor';input.setAttribute('aria-label','Viewer command');
   const run=el('button','primary','Run'),listen=el('button','','Listen'),note=el('p');
-  const actions={home:'bHome',cutaway:'bCut',explode:'bExplode',ghost:'bGhost',done:'bDone','take apart':'bApart','zoom in':'bZoomIn','zoom out':'bZoomOut',install:'tsInstall',study:'tsExplore','lawson chart':'tChart','next step':'bStepNext','previous step':'bStepPrev',tidy:'bTidy','close all':'bCloseAll',sheets:'bSheets'};
+  const actions={home:'bHome',cutaway:'bCut','outer vessel':'bOuterVessel',explode:'bExplode',ghost:'bGhost',done:'bDone','take apart':'bApart','zoom in':'bZoomIn','zoom out':'bZoomOut',install:'tsInstall',study:'tsExplore','lawson chart':'tChart','next step':'bStepNext','previous step':'bStepPrev',tidy:'bTidy','close all':'bCloseAll',sheets:'bSheets'};
   const execute=()=>{
    const q=input.value.toLowerCase().replace(/[.!?]/g,'').trim();
    const part=q.replace(/^(inspect|show|select) (the )?/,'');
@@ -1857,7 +1908,7 @@ function renderRecord() {
   if(iso.part&&!comesApart(id))box.append(el('p','sourceNote','Shown as a fixed assembly. No removable joint is modelled.'));
   if(!iso.part){
    const hide=el('button','','Hide');
-   hide.onclick=()=>{hiddenParts.add(id);select(null);dirty=true};
+   hide.onclick=()=>setVisibility([partById.get(id)],false);
    box.append(hide);
   }
   box.append(basisNote);
@@ -2199,6 +2250,7 @@ addEventListener('keydown', (e) => {
   else if(/^[1-4]$/.test(k))preset(['iso','front','right','top'][+k-1]);
   else if(k.toLowerCase()==='f'){const hide=!app.classList.contains('fold-insp');fold('top',hide);fold('insp',hide)}
   else if(k.toLowerCase()==='c'&&!iso.part)$('bCut').click();
+  else if(k.toLowerCase()==='h' && vessel && !iso.part && !e.repeat && !app.classList.contains('is-install')) vesselButton.click();
   else if(k.toLowerCase()==='l'&&iso.part)$('bTidy').click();
   else if(k.toLowerCase()==='s'&&iso.part)$('bSheets').click();
   else if(k.toLowerCase()==='z'&&iso.part)showMe(hud.zoom?null:iso.hot||(state.hover?.part===iso.part?state.hover.sub:null)||iso.pins.at(-1)||null);
@@ -2587,6 +2639,7 @@ requestAnimationFrame(frame);
 // ---------- The test API: what the check suites drive and read (never what the page itself depends on) ----------
 const toClient = (p) => { const r = canvas.getBoundingClientRect(), q = p.clone().project(camera); return [r.left + ((q.x + 1) / 2) * r.width, r.top + ((1 - q.y) / 2) * r.height]; };
 window.__app = {
+  vesselIds: vessel ? vessel.parts.map(p => p.id) : [],
   // Still: nothing glides or moves, the overlay is laid out and the address says what is on screen.
   ready: () => hasDrawn||install.open, still: () => !glide && !ov.dirty && location.hash === linkOf(), state, iso, view, goal, home, docs: DOCS, pieces, piecesOf,
   select, inspect, endInspect, setFocus, stepPiece, setExplode, setSpread, setApart, setStep, stepBy, setGhost, keep, unkeep, showMe, showPane, back,

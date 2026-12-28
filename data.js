@@ -129,5 +129,5 @@
       lower:[['Fasteners','Size, grade, number and torque'],['Cooling','Water connections and leak test'],['Procedure','Approved sequence and acceptance criteria']]
     }
   };
-  root.MACHINE_DOCS={SOURCES,GROUPS,PARTS,JOINS,ORDER,SUBMAP,SUBDOCS,GLOSSARY,NOT_DRAWN,LAWSON,INSTALL};
+  root.MACHINE_DOCS={VESSEL_VIEW:{label:'Vacuum vessel',parts:['vessel']},SOURCES,GROUPS,PARTS,JOINS,ORDER,SUBMAP,SUBDOCS,GLOSSARY,NOT_DRAWN,LAWSON,INSTALL};
 })(globalThis);

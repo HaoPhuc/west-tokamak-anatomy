@@ -6,6 +6,7 @@ const has = (id, what) => ok(!!el$(id), `parity: ${what} (#${id})`);
 const press = async (id) => { const e = el$(id); if (!e) return false; e.click(); await settle(); return true; };
 const shut = async () => { if (el$('dialog')?.open) el$('closeDialog')?.click(); await frames(2); };
 await settle();
+const opening = A.linkOf(); // a machine with several views goes back to the one it opens in
 
 // 1. Top bar and panel tabs
 for (const [id, w] of [['tsExplore', 'Study'], ['tsInstall', 'Install'], ['tsDocs', 'Documentation'], ['bVoice', 'Voice control'], ['bHand', 'Hand control'], ['bLook', 'Theme menu'], ['bSettings', 'Settings'], ['bHelp', 'Help'], ['bLinkHere', 'Copy link']])
@@ -71,5 +72,13 @@ if (await press('tsInstall')) {
     el$('instNone').click(); ok(A.install.pick.size === 0, 'parity: Clear empties the kit');
   }
   A.closeInstall?.(); await settle(); ok(!seen('install'), 'parity: leaving Install returns to the model');
+}
+// The vessel button: every machine that draws an enclosing shell has it. VESSEL_VIEW: null says that none is drawn.
+A.endInspect(); A.applyLink(opening); await settle();
+const shell = A.vesselIds || [];
+ok(shell.length ? seen('bOuterVessel') : A.docs.VESSEL_VIEW === null && !seen('bOuterVessel'), 'parity: the vessel button matches the drawn shell');
+if (shell.length) {
+  const press = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', bubbles: true })), hides = () => shell.every((id) => (new URLSearchParams(A.linkOf().slice(1)).get('hide') || '').split(',').includes(id));
+  A.endInspect(); await settle(); press(); await settle(); ok(hides(), 'parity: H hides the vessel'); press(); await settle(); ok(!hides(), 'parity: H brings it back');
 }
 return out;

@@ -62,3 +62,34 @@ node checks/gate/matrix.mjs --themes lab,greyscale,blueprint,dark --states "home
 node checks/check.mjs . out/gate.json out/gate
 node checks/check.mjs . checks/offline.json out/offline
 ```
+
+<!-- fusion-anatomy-machines:start -->
+## All Fusion Anatomy machines
+
+This repository is one machine in the [Fusion Anatomy Hub](https://github.com/HaoPhuc/fusion-anatomy-hub). Shared viewer code lives in [fusion-anatomy-frame](https://github.com/HaoPhuc/fusion-anatomy-frame), and the build skill is [fusion-machine-anatomy](https://github.com/HaoPhuc/fusion-machine-anatomy).
+
+- [C-2W](https://github.com/HaoPhuc/c-2w-anatomy)
+- [DIII-D](https://github.com/HaoPhuc/diii-d-anatomy)
+- [EU-DEMO](https://github.com/HaoPhuc/eu-demo-anatomy)
+- [FuZE](https://github.com/HaoPhuc/fuze-anatomy)
+- [GDT](https://github.com/HaoPhuc/gdt-anatomy)
+- [ITER](https://github.com/HaoPhuc/iter-anatomy)
+- [JET](https://github.com/HaoPhuc/jet-anatomy)
+- [JT-60SA](https://github.com/HaoPhuc/jt-60sa-anatomy)
+- [LHD](https://github.com/HaoPhuc/lhd-anatomy)
+- [Magnum-PSI](https://github.com/HaoPhuc/magnum-psi-anatomy)
+- [MAST Upgrade](https://github.com/HaoPhuc/mast-u-anatomy)
+- [MinimaK SPM1](https://github.com/HaoPhuc/minimak-spm1-anatomy)
+- [NIF](https://github.com/HaoPhuc/nif-anatomy)
+- [OMEGA](https://github.com/HaoPhuc/omega-anatomy)
+- [Polaris](https://github.com/HaoPhuc/polaris-anatomy)
+- [RFX-mod](https://github.com/HaoPhuc/rfx-mod-anatomy)
+- [SPARC](https://github.com/HaoPhuc/sparc-anatomy)
+- [SSPX](https://github.com/HaoPhuc/sspx-anatomy)
+- [STEP](https://github.com/HaoPhuc/step-anatomy)
+- [Wendelstein 7-X](https://github.com/HaoPhuc/wendelstein-7x-anatomy)
+- **[WEST](https://github.com/HaoPhuc/west-tokamak-anatomy) (this repository)**
+- [Z Machine](https://github.com/HaoPhuc/z-machine-anatomy)
+- [ZETA](https://github.com/HaoPhuc/zeta-anatomy)
+
+<!-- fusion-anatomy-machines:end -->

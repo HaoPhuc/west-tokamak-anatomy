@@ -129,5 +129,25 @@
       lower:[['Fasteners','Size, grade, number and torque'],['Cooling','Water connections and leak test'],['Procedure','Approved sequence and acceptance criteria']]
     }
   };
-  root.MACHINE_DOCS={VESSEL_VIEW:{label:'Vacuum vessel',parts:['vessel']},SOURCES,GROUPS,PARTS,JOINS,ORDER,SUBMAP,SUBDOCS,GLOSSARY,NOT_DRAWN,LAWSON,INSTALL};
+  const IDENTITY={
+    name:'WEST',model:'Phase 2',kind:'Superconducting tokamak',place:'CEA · Cadarache, France',
+    intro:'WEST uses the superconducting magnets of Tore Supra to study how tungsten components withstand long plasma discharges. The lower divertor carries heat away in water-cooled tubes.',
+    tags:['S7','S2'],drawing:'-425 -288 850 576',
+    line:'WEST · CEA Cadarache, France. Phase 2 with the 2021 full tungsten lower target.',
+    schematic:'Geometry and separation sequences are illustrative.'
+  };
+  const VESSEL_VIEW={label:'Vacuum vessel',parts:['vessel']};
+  const EXAMPLE={part:'lower',unit:19,button:'Divertor example'};
+  // Figures at the top of the panel, read from the rows of the parts.
+  const HEADLINE=[['plasma','Major radius','Major radius',''],['coils','Nominal field','TF field',''],['plasma','Design current','Design current',''],['lower','Installed PFUs','Lower divertor',' PFUs']]
+    .map(([id,key,label,after])=>{const r=PARTS.find(p=>p.id===id).specs.find(x=>x[0]===key);return[label,r[1]+after,r[2]]});
+  const RUN_LEAD='Follow the heat from the plasma to a cooling channel. These views illustrate the physics of WEST.';
+  const RUN=[
+    {title:'Confine the plasma',text:'The coils produce a magnetic field around the torus. Open the vessel to see the plasma.',tags:[s],go:'home'},
+    {title:'Follow the exhaust',text:'The lower divertor receives particles and heat from the edge of the plasma.',tags:['S7'],go:'part',part:'lower'},
+    {title:'Separate a sector',text:'Examine the relationship between the target and its support. The separation is illustrative.',tags:[a],go:'part',part:'lower',piece:'Sector at 0°',apart:true},
+    {title:'Look inside a PFU',text:'Follow the heat path through tungsten and copper to the water channel.',tags:[i,s],go:'part',part:'lower',unit:19}
+  ];
+  const HELP=[['Inside the lower divertor','Inspect a sector and choose Inside a PFU. The partial section exposes the tube, copper and twisted tape. The bonded structure stays together.']];
+  root.MACHINE_DOCS={IDENTITY,VESSEL_VIEW,EXAMPLE,HEADLINE,RUN_LEAD,RUN,SOURCES,GROUPS,PARTS,JOINS,ORDER,SUBMAP,SUBDOCS,GLOSSARY,NOT_DRAWN,LAWSON,INSTALL,HELP};
 })(globalThis);

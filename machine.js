@@ -273,7 +273,7 @@
     for(let j=0;j<L.sectors;j++){
       const q=30*j,pc=station('lower','Sector at '+q+'°',q,72,-148,10);
       const lift=V(0,0,42),opt=sub=>({sub,ex:lift});
-      display(addInst(pc,tile,'arrayTile',matrices,opt('Tungsten monoblocks')),'array');
+      display(addInst(pc,tile,'arrayTile',matrices,opt('Tungsten monoblocks')),'array').userData.perUnit=L.blocks;
       addInst(pc,feet,'steel2',rows,{sub:'Steel attachments'});
       add(pc,water,'teal',opt('Water boxes'));
       add(pc,plate,'steel',{sub:'Support plate',ex:V(0,0,-28)});
@@ -301,7 +301,12 @@
       }
       if(out.length!==(ix?.length??p.count))g.setIndex(out);
     });
-    return {root:rootGroup,pieces,angleOf};
+    // One plasma-facing unit (PFU), cut open: the unit view of the frame.
+    const unit={part:'lower',count:L.units,home:19,name:'PFU',back:'Sector',button:'Inside a PFU',angleOf,
+      subs:['Tungsten monoblocks','Copper interlayer','Cooling tube','Twisted tape'],only:['Copper interlayer','Twisted tape'],
+      note:'Longitudinal cutaway. The tungsten, soft copper and cooling tube stay bonded. Select a layer to read its sheet.',
+      hint:['Select a sector, then a row of blocks to inspect its cooling channel.','Pick a row of blocks for its PFU cutaway.']};
+    return {root:rootGroup,pieces,unit};
   }
   root.MachineGeometry={build,D};
 })(globalThis);

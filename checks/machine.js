@@ -1,3 +1,4 @@
+// What only WEST can get wrong: counts from the sources, the lower target and its plasma-facing units.
 await settle();
 const sectors=A.piecesOf.get('lower');
 const blocks=sectors.map(p=>p.children.find(m=>m.userData.mode==='array'&&m.userData.sub==='Tungsten monoblocks'));
@@ -15,7 +16,7 @@ A.setMode('cut');await settle();
 const before=A.linkOf().split('view=')[1];
 A.select('lower',sectors[2]);await settle();
 ok(A.linkOf().split('view=')[1]===before,'selection leaves camera unchanged');
-document.querySelectorAll('#record button.primary')[1].click();await settle();
+document.getElementById('recUnit').click();await settle();
 ok(A.iso.focus===sectors[2]&&A.iso.unit===19,'PFU opens in selected sector');
 A.setUnit(38);A.keep('Twisted tape');await settle();
 const url=A.linkOf();
@@ -29,4 +30,3 @@ ok(A.iso.step===1&&A.iso.apart&&A.linkOf().includes('gap=1.2'),'sector breakdown
 ok(A.iso.focus.children.filter(m=>m.userData.mode==='array').every(m=>m.position.z===42*1.2),'target array moves together');
 ok(inside(A.screenRectOf('lower'),freeRect()),'separated sector fits');
 return out;
-

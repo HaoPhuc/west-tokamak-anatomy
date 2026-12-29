@@ -1,8 +1,8 @@
 # WEST Tokamak · Phase 2
 
-An offline study model of WEST at CEA Cadarache, France. Open **index.html** in a WebGL-enabled browser, keeping the CSS files, `vendor/`, `data.js` and `machine.js` beside it. **WEST.html** contains the same viewer in one portable file. No package install, account, network or server is needed to explore. Published source links need internet access. Optional hand input loads MediaPipe on demand and uses your camera locally. Voice uses the browser speech service, which may send audio off-device. Both require explicit activation. Typed commands work offline.
+A study model of WEST at CEA Cadarache, France. The page is made by `npm run build`: open `dist/index.html`, or `dist/WEST.html`, which holds the same viewer in one portable file. Neither needs an account, a server or a network.
 
-The workspace follows MinimaK SPM1 with Colour, Greyscale, Blueprint and Hologram. Choose an appearance from the cube menu. It is remembered locally and included in copied links. A link’s theme takes precedence over the stored choice. The material key is under Settings. Start with the assembled machine. **Cutaway** opens the front. **Run guide** follows the heat path. **Divertor example** jumps directly to a plasma-facing unit. **Lawson** shows the ignition line and four other machines. WEST has no point there, because no source opened here gives its triple product. **Install** lists the drawn joints with counts from the model, and prints them or saves them as CSV. The joints are illustrative. Unknown values read "Awaiting owner data". **Documentation** downloads the tagged study reference as HTML.
+The viewer comes from [fusion-anatomy-frame](https://github.com/HaoPhuc/fusion-anatomy-frame), the same for every machine. It has Colour, Greyscale, Blueprint and Hologram. Choose an appearance from the cube menu. It is remembered locally and included in copied links. A link’s theme takes precedence over the stored choice. The material key is under Settings. Start with the assembled machine. **Cutaway** opens the front. **Run guide** follows the heat path. **Divertor example** jumps directly to a plasma-facing unit. **Lawson** shows the ignition line and four other machines. WEST has no point there, because no source opened here gives its triple product. **Install** lists the drawn joints with counts from the model, and prints them or saves them as CSV. The joints are illustrative. Unknown values read "Awaiting owner data". **Documentation** downloads the tagged study reference as HTML.
 
 Reference only. This schematic identifies subsystems. It cannot establish as-built dimensions, tolerances, operating limits, assembly steps or maintenance procedures.
 
@@ -45,23 +45,22 @@ The exterior is opened for study. The central stack, four external copper bands,
 
 - `data.js` holds the evidence, sources, part records, glossary, connections, sheets, Lawson chart and Install text.
 - `machine.js` builds the geometry in centimetres, with Z up. Angle and dimensional approximations are identified in the code and records.
-- `index.html` owns the camera, ink and lighting passes, interactions, links and window.__app.
-- `workspace.css` supplies the MinimaK layout. `west.css` adapts its inspector and technical sheets. `fonts.css` embeds Archivo and Red Hat Mono with their OFL licences.
-- `vendor/` contains Three.js r160 and the MIT licence.
-- `node checks/pack.mjs` regenerates the portable copy from the source files.
+- `config.js` holds the first view, material key, line drawing and plasma glow. `machine.css` holds styles only WEST needs.
+- `page/` holds the title, tab icon and header mark. `checks/` holds the tests only WEST needs.
+- The viewer, themes and shared checks are in the frame package. `package.json` pins its version and `package-lock.json` its hash. Change shared code there, never here: `npx fusion-frame where <word>` finds it.
+- The unit view of the lower divertor is a part of the frame. `unit` at the end of `machine.js` describes it.
 
 ### Check locally
 
-Use Node 18 or newer and Chrome, Chromium or Edge. Run one suite at a time without editing the files during a run. In PowerShell 7 or a POSIX shell, run the following from the project folder. Use UTF-8 output for the gate JSON.
+Use Node 22 or newer and Chrome, Chromium or Edge.
 
 ```sh
-node checks/check-data.mjs data.js --cite-file index.html --cite-file data.js --release
-node checks/check.mjs . checks/smoke.json out/smoke
-node checks/check.mjs . checks/parity.json out/parity
-node checks/gate/matrix.mjs --themes lab,greyscale,blueprint,dark --states "home;inspect:A.inspect('lower');apart:A.setApart(true);unit:A.setUnit(19)" --links "#part=lower&piece=sector-at-300&unit=19&sheets=cooling-tube&theme=blueprint;#part=ports&apart=1&step=2&theme=dark" > out/gate.json
-node checks/check.mjs . out/gate.json out/gate
-node checks/check.mjs . checks/offline.json out/offline
+npm install
+npm run check
+npm run release
 ```
+
+`check` runs the data, shared, offline and WEST suites. `release` adds the release rules and the layout gate in every theme.
 
 <!-- fusion-anatomy-machines:start -->
 ## All Fusion Anatomy machines

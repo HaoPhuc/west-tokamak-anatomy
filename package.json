@@ -1,0 +1,17 @@
+{
+  "name": "west-tokamak-anatomy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "fusion-frame build",
+    "check": "fusion-frame check",
+    "release": "fusion-frame check --release"
+  },
+  "dependencies": {
+    "@haophuc/fusion-anatomy-frame": "https://github.com/HaoPhuc/fusion-anatomy-frame/releases/download/v2.1.0/haophuc-fusion-anatomy-frame-2.1.0.tgz"
+  },
+  "fusionFrame": {
+    "schema": 1,
+    "offline": "WEST.html"
+  }
+}
